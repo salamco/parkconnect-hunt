@@ -1,9 +1,10 @@
-// ===== App State =====
+/* ===== ParkConnect Hunt Builder v2 — App Core ===== */
+
 let currentPage = 'home';
-let currentHuntStep = 0;
+let currentLang = 'en';
+let builderState = { step: 0, data: {} };
+let generatedHunt = null;
 let leafletMap = null;
-let modalGalleryIndex = 0;
-window.currentLang = 'en';
 
 // ===== Navigation =====
 function navigate(page) {
@@ -11,8 +12,22 @@ function navigate(page) {
   document.querySelectorAll('.nav-link').forEach(l => {
     l.classList.toggle('active', l.dataset.page === page);
   });
-  renderPage();
+  const app = document.getElementById('app');
   window.scrollTo(0, 0);
+
+  const renderers = {
+    home: renderHome,
+    parks: renderParks,
+    builder: renderBuilder,
+    activities: renderActivities,
+    map: renderMap,
+    about: renderAbout
+  };
+
+  if (renderers[page]) {
+    renderers[page](app);
+  }
+
   document.getElementById('nav').classList.remove('open');
 }
 
@@ -21,546 +36,756 @@ function toggleMobileMenu() {
 }
 
 function changeLanguage(lang) {
-  window.currentLang = lang;
-  document.querySelectorAll('.nav-link').forEach(l => {
-    const page = l.dataset.page;
-    const keys = { home:'home', about:'about', 'treasure-hunt':'treasureHunt', map:'map', contact:'contact', search:'exploreParks', activities:'activities' };
-    if (keys[page]) l.textContent = t(keys[page]);
-  });
-  renderPage();
+  currentLang = lang;
+  navigate(currentPage);
 }
 
-// ===== Render Router =====
-function renderPage() {
-  const app = document.getElementById('app');
-  switch (currentPage) {
-    case 'home': app.innerHTML = renderHome(); initHuntBuilder(); break;
-    case 'about': app.innerHTML = renderAbout(); break;
-    case 'treasure-hunt': app.innerHTML = renderHome(); initHuntBuilder(); scrollToHunt(); break;
-    case 'map': app.innerHTML = renderMap(); initMap(); break;
-    case 'contact': app.innerHTML = renderContact(); break;
-    case 'search': app.innerHTML = renderSearch(); initSearch(); break;
-    case 'activities': app.innerHTML = renderActivities(); initActivities(); break;
-    default: app.innerHTML = renderHome(); initHuntBuilder();
+function t(key) {
+  if (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) {
+    return TRANSLATIONS[currentLang][key];
   }
+  return key;
 }
 
-function scrollToHunt() {
-  setTimeout(() => {
-    const el = document.getElementById('hunt-form');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 100);
-}
+// ===== HOME PAGE =====
+function renderHome(app) {
+  const featuredParks = PARKS.filter(p => p.images && p.images.length > 0).slice(0, 3);
 
-// ===== Page Renderers =====
-
-function renderHome() {
-  return `
-    <!-- Intro Section: white bg, 2-column -->
-    <section class="intro-section">
-      <div class="intro-grid">
-        <div>
-          <h2>Parkconnect</h2>
-          <p>ParkConnect is a European initiative that maps parks and green spaces across the continent, connecting them with environmental education activities for young people. We bring together educators, youth workers, and park managers to create meaningful outdoor learning experiences.</p>
-        </div>
-        <div>
-          <h2>Our Mission</h2>
-          <p>Empowering educators and youth workers with tools and resources to design engaging environmental education experiences in parks across Europe. Through our platform, we support biodiversity awareness, climate education, and sustainable development goals.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Hero Section: light blue gradient -->
+  app.innerHTML = `
     <section class="hero">
-      <div class="hero-badge">Bespoke Hunt Builder</div>
-      <h1>${t('heroTitle')}</h1>
-      <p>${t('heroSubtitle')}</p>
-    </section>
-
-    <!-- Feature Cards: horizontal layout -->
-    <section class="features">
-      <div class="feature-card">
-        <div class="icon">🌱</div>
-        <div>
-          <h3>${t('feature1Title')}</h3>
-          <p>${t('feature1Desc')}</p>
-        </div>
-      </div>
-      <div class="feature-card">
-        <div class="icon">🔄</div>
-        <div>
-          <h3>${t('feature2Title')}</h3>
-          <p>${t('feature2Desc')}</p>
-        </div>
-      </div>
-      <div class="feature-card">
-        <div class="icon">♿</div>
-        <div>
-          <h3>${t('feature3Title')}</h3>
-          <p>${t('feature3Desc')}</p>
+      <div class="hero-content">
+        <div class="hero-badge">🌍 European Environmental Education</div>
+        <h1>Create <em>Treasure Hunts</em> that Inspire Learning in Nature</h1>
+        <p>Design engaging outdoor learning experiences in parks across Europe. Pick a park, choose your themes, and generate a complete treasure hunt ready to download.</p>
+        <div class="hero-buttons">
+          <button class="btn btn-generate" onclick="navigate('builder')">✨ Start Building</button>
+          <button class="btn btn-outline-white" onclick="navigate('parks')">Explore Parks</button>
         </div>
       </div>
     </section>
 
-    <!-- Treasure Hunt Form (on homepage with sidebar) -->
-    <section class="hunt-section" id="hunt-form">
-      <div class="hunt-layout">
-        <div class="hunt-sidebar">
-          <div class="hunt-sidebar-title">FORM PROGRESS</div>
-          ${HUNT_STEPS.map((s, i) => `
-            <div class="hunt-sidebar-step ${i === 0 ? 'active' : ''}" data-step="${i}" onclick="goHuntStep(${i})">
-              <span class="step-num">${s.num}</span>
-              <span>${s.title}</span>
+    <div class="stats-strip">
+      <div class="stat-item"><div class="stat-num">${PARKS.length}</div><div class="stat-label">Partner Parks</div></div>
+      <div class="stat-item"><div class="stat-num">${new Set(PARKS.map(p=>p.country)).size}</div><div class="stat-label">Countries</div></div>
+      <div class="stat-item"><div class="stat-num">${ACTIVITIES.length}</div><div class="stat-label">Activities</div></div>
+      <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Languages</div></div>
+    </div>
+
+    <section class="features-section">
+      <h2>Everything You Need for Outdoor Learning</h2>
+      <p>Build treasure hunts that combine environmental education, teamwork, and adventure.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🗺️</div>
+          <h3>Choose Your Park</h3>
+          <p>Select from our database of partner parks across Europe, each mapped with amenities and educational resources.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Set Your Goals</h3>
+          <p>Define learning outcomes, age groups, duration and themes. The builder adapts activities to your group's needs.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Generate Instantly</h3>
+          <p>Get a complete treasure hunt with named stations, activities, timing, and facilitator tips — ready in seconds.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📥</div>
+          <h3>Download & Print</h3>
+          <p>Export your hunt as PDF or Word document. Print station cards, share with colleagues, or adapt as needed.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌱</div>
+          <h3>Environmental Themes</h3>
+          <p>Cover biodiversity, climate, water, wildlife and more. Each station connects students to real environmental issues.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Multilingual</h3>
+          <p>Interface available in 7 European languages. Create hunts in the language your group works in.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section">
+      <h2>How It Works</h2>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-step-num">1</div>
+          <h4>Select a Park</h4>
+          <p>Browse or search our partner parks and pick where your treasure hunt will take place.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">2</div>
+          <h4>Configure Your Hunt</h4>
+          <p>Set themes, group size, age range, duration and difficulty level.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">3</div>
+          <h4>Generate</h4>
+          <p>Our engine creates stations with activities, tasks, and tips tailored to your settings.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">4</div>
+          <h4>Download & Go</h4>
+          <p>Preview your hunt, then download as PDF or Word. Head to the park and start exploring!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="parks-showcase">
+      <h2>Featured Parks</h2>
+      <p>Some of the parks in our growing European network</p>
+      <div class="parks-row">
+        ${featuredParks.map(p => `
+          <div class="showcase-card" onclick="navigate('parks')">
+            <img class="showcase-card-img" src="${p.images[0]}" alt="${p.name}" onerror="this.outerHTML='<div class=\\'showcase-card-img-placeholder\\'>🌳</div>'">
+            <div class="showcase-card-body">
+              <h3>${p.name}</h3>
+              <div class="showcase-card-loc"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>${p.city}, ${p.country}</div>
+              <div class="showcase-card-tags">
+                ${p.amenities.slice(0,3).map(a => `<span class="tag">${a}</span>`).join('')}
+              </div>
             </div>
-          `).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <h2>Ready to Build Your First Hunt?</h2>
+      <p>It takes just a few minutes to create a complete outdoor learning experience.</p>
+      <button class="btn btn-generate" onclick="navigate('builder')" style="margin-top:8px">✨ Start Building Now</button>
+    </section>
+  `;
+}
+
+// ===== PARKS PAGE =====
+function renderParks(app) {
+  const countries = [...new Set(PARKS.map(p => p.country))].sort();
+
+  app.innerHTML = `
+    <div class="page-container">
+      <div class="page-header">
+        <h1>Explore Parks</h1>
+        <p>Discover partner parks across Europe for your treasure hunt adventures</p>
+      </div>
+      <div class="search-bar">
+        <div class="field-group">
+          <label>Country</label>
+          <select id="filterCountry" onchange="filterParks()">
+            <option value="">All Countries</option>
+            ${countries.map(c => `<option value="${c}">${c}</option>`).join('')}
+          </select>
         </div>
-        <div class="hunt-content">
-          ${HUNT_STEPS.map((step, i) => `
-            <div class="hunt-step ${i === 0 ? 'active' : ''}" data-step="${i}">
-              <h2>${step.title}</h2>
-              <p>${step.description}</p>
-              ${renderHuntFields(step.fields)}
-              <div class="hunt-nav">
-                ${i > 0 ? `<button class="btn-prev" onclick="goHuntStep(${i - 1})">‹ ${t('previous')}</button>` : '<div></div>'}
-                ${i < HUNT_STEPS.length - 1
-                  ? `<button class="btn-next" onclick="goHuntStep(${i + 1})">${t('next')} ›</button>`
-                  : `<button class="btn-next" onclick="submitHunt()">${t('submit')}</button>`}
+        <div class="field-group">
+          <label>Amenities</label>
+          <select id="filterAmenity" onchange="filterParks()">
+            <option value="">All Amenities</option>
+            <option value="Playground">Playground</option>
+            <option value="Sport Facilities">Sport Facilities</option>
+            <option value="Accessible Pathways">Accessible</option>
+            <option value="Natural Elements">Nature</option>
+            <option value="Educational/Community Activities">Educational</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Search</label>
+          <input type="text" id="filterSearch" placeholder="Search parks..." oninput="filterParks()">
+        </div>
+        <button class="btn btn-primary" onclick="filterParks()">Search</button>
+      </div>
+      <p class="parks-count" id="parksCount">${PARKS.length} parks found</p>
+      <div class="parks-grid" id="parksGrid"></div>
+    </div>
+  `;
+  renderParkCards(PARKS);
+}
+
+function filterParks() {
+  const country = document.getElementById('filterCountry').value;
+  const amenity = document.getElementById('filterAmenity').value;
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+  let filtered = PARKS;
+  if (country) filtered = filtered.filter(p => p.country === country);
+  if (amenity) filtered = filtered.filter(p => p.amenities.includes(amenity));
+  if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search) || p.city.toLowerCase().includes(search));
+  document.getElementById('parksCount').textContent = `${filtered.length} park${filtered.length !== 1 ? 's' : ''} found`;
+  renderParkCards(filtered);
+}
+
+function renderParkCards(parks) {
+  const grid = document.getElementById('parksGrid');
+  grid.innerHTML = parks.map(p => `
+    <div class="park-card" onclick="showParkModal('${p.id}')">
+      ${p.images && p.images.length ? `<img class="park-card-img" src="${p.images[0]}" alt="${p.name}" onerror="this.outerHTML='<div class=\\'park-card-img-placeholder\\'>🌳</div>'">` : '<div class="park-card-img-placeholder">🌳</div>'}
+      <div class="park-card-body">
+        <h3>${p.name}</h3>
+        <div class="park-card-loc"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>${p.city}, ${p.country}</div>
+        <div class="park-tags">${p.amenities.slice(0,4).map(a => `<span class="tag">${a}</span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showParkModal(id) {
+  const p = PARKS.find(pk => pk.id === id);
+  if (!p) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  const hasImages = p.images && p.images.length > 0;
+  overlay.innerHTML = `
+    <div class="modal-content" style="max-width:700px">
+      ${hasImages ? `
+        <div class="park-modal-gallery">
+          <img src="${p.images[0]}" alt="${p.name}" id="parkModalImg" onerror="this.parentElement.innerHTML='<div class=\\'showcase-card-img-placeholder\\' style=\\'height:300px\\'>🌳</div>'">
+          ${p.images.length > 1 ? `
+            <div class="gallery-nav prev" onclick="cycleParkImg(-1, ${JSON.stringify(p.images).replace(/"/g,'&quot;')})">‹</div>
+            <div class="gallery-nav next" onclick="cycleParkImg(1, ${JSON.stringify(p.images).replace(/"/g,'&quot;')})">›</div>
+          ` : ''}
+        </div>
+      ` : '<div class="showcase-card-img-placeholder" style="height:200px;border-radius:16px 16px 0 0">🌳</div>'}
+      <div class="modal-body">
+        <h2 style="font-family:var(--font-heading);font-size:1.4rem;margin-bottom:4px">${p.name}</h2>
+        <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px">📍 ${p.city}, ${p.country}${p.address ? ' · ' + p.address : ''}</p>
+        <p style="margin-bottom:20px;line-height:1.65">${p.description}</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+          <div><strong style="font-size:13px;color:var(--text-muted)">Size</strong><br>${p.size}</div>
+          <div><strong style="font-size:13px;color:var(--text-muted)">Hours</strong><br>${p.hours}</div>
+          <div><strong style="font-size:13px;color:var(--text-muted)">Managed By</strong><br>${p.managedBy}</div>
+          ${p.website ? `<div><strong style="font-size:13px;color:var(--text-muted)">Website</strong><br><a href="${p.website}" target="_blank" style="color:var(--green-700)">${p.website}</a></div>` : ''}
+        </div>
+        <div style="margin-bottom:16px">
+          <strong style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:8px">Amenities</strong>
+          <div class="park-tags">${p.amenities.map(a => `<span class="tag">${a}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="builderState.data.park='${p.id}';this.closest('.modal-overlay').remove();navigate('builder')">🎯 Build a Hunt Here</button>
+        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+let parkImgIdx = 0;
+function cycleParkImg(dir, images) {
+  parkImgIdx = (parkImgIdx + dir + images.length) % images.length;
+  const img = document.getElementById('parkModalImg');
+  if (img) img.src = images[parkImgIdx];
+}
+
+// ===== BUILDER PAGE =====
+const BUILDER_STEPS = [
+  { key: 'details', title: 'Hunt Details', icon: '📋', desc: 'Name your hunt and select a park' },
+  { key: 'useCase', title: 'Use Case', icon: '🎓', desc: 'Who is this treasure hunt for?' },
+  { key: 'themes', title: 'Themes', icon: '🌿', desc: 'Select environmental themes to explore' },
+  { key: 'group', title: 'Group & Age', icon: '👥', desc: 'Tell us about your group' },
+  { key: 'config', title: 'Configuration', icon: '⚙️', desc: 'Set duration, difficulty, and stations' },
+  { key: 'review', title: 'Review & Generate', icon: '✅', desc: 'Review your settings and generate' }
+];
+
+function renderBuilder(app) {
+  const step = builderState.step;
+  app.innerHTML = `
+    <div class="builder-layout">
+      <aside class="builder-sidebar">
+        <div class="builder-sidebar-title">Hunt Builder</div>
+        ${BUILDER_STEPS.map((s, i) => `
+          <div class="sidebar-step ${i === step ? 'active' : ''} ${i < step ? 'completed' : ''}" onclick="goToBuilderStep(${i})">
+            <div class="step-icon">${i < step ? '✓' : s.icon}</div>
+            <div class="step-info">
+              <div class="step-num">Step ${i + 1}</div>
+              <div class="step-title">${s.title}</div>
+            </div>
+          </div>
+        `).join('')}
+      </aside>
+      <div class="builder-content" id="builderContent"></div>
+    </div>
+  `;
+  renderBuilderStep();
+}
+
+function goToBuilderStep(idx) {
+  builderState.step = idx;
+  renderBuilder(document.getElementById('app'));
+}
+
+function renderBuilderStep() {
+  const content = document.getElementById('builderContent');
+  const step = BUILDER_STEPS[builderState.step];
+  const d = builderState.data;
+
+  let body = '';
+
+  switch (step.key) {
+    case 'details':
+      body = `
+        <div class="field-group">
+          <label>Treasure Hunt Name</label>
+          <input type="text" id="huntName" value="${d.name || ''}" placeholder="e.g. Spring Biodiversity Hunt" oninput="builderState.data.name=this.value">
+        </div>
+        <div class="field-group">
+          <label>Select Park</label>
+          <select id="huntPark" onchange="builderState.data.park=this.value">
+            <option value="">— Choose a park —</option>
+            ${PARKS.map(p => `<option value="${p.id}" ${d.park === p.id ? 'selected' : ''}>${p.name} (${p.city}, ${p.country})</option>`).join('')}
+          </select>
+          <p class="helper-text">Select the park where your treasure hunt will take place</p>
+        </div>
+      `;
+      break;
+
+    case 'useCase':
+      const useCases = [
+        { value: 'school', title: 'School Group', desc: 'Curriculum-linked outdoor learning for school classes' },
+        { value: 'youth', title: 'Youth Work', desc: 'Non-formal education for youth organisations and clubs' },
+        { value: 'informal', title: 'Informal Outdoor Learning', desc: 'Self-guided or community-led nature exploration' },
+        { value: 'family', title: 'Family / Public Use', desc: 'Open hunts for families and park visitors' }
+      ];
+      body = `
+        <div class="radio-cards">
+          ${useCases.map(u => `
+            <div class="radio-card ${d.useCase === u.value ? 'selected' : ''}" onclick="builderState.data.useCase='${u.value}';renderBuilderStep()">
+              <div class="radio-dot"></div>
+              <div class="radio-card-content">
+                <h4>${u.title}</h4>
+                <p>${u.desc}</p>
               </div>
             </div>
           `).join('')}
         </div>
-      </div>
-    </section>
+      `;
+      break;
 
-    <!-- Explore Parks CTA -->
-    <section style="text-align:center;padding:2.5rem 2rem;background:var(--card-bg);border-top:1px solid var(--border-color)">
-      <h2 style="font-family:var(--font-heading);font-size:1.5rem;font-weight:600;margin-bottom:0.5rem;color:var(--text-color)">${t('exploreParks')}</h2>
-      <p style="color:var(--muted-green);max-width:500px;margin:0 auto 1.5rem;font-size:14px">Discover ${PARKS.length} parks across Europe for your environmental education activities.</p>
-      <a href="#" class="btn btn-primary" onclick="navigate('search')">Explore Parks</a>
-    </section>
-  `;
-}
-
-function renderAbout() {
-  return `
-    <div class="page-header">
-      <h1>${t('aboutTitle')}</h1>
-    </div>
-    <div class="about-content">
-      <h2>Our Mission</h2>
-      <p>${t('aboutDesc1') || 'ParkConnect is a European initiative that maps parks and green spaces across the continent, connecting them with environmental education activities for young people.'}</p>
-      <h2>The Treasure Hunt Builder</h2>
-      <p>${t('aboutDesc2') || 'Our treasure hunt builder lets educators, youth workers, and park managers create engaging outdoor learning experiences that connect participants with nature, biodiversity, and sustainability.'}</p>
-      <h2>The Partnership</h2>
-      <p>${t('aboutDesc3') || 'The project is co-funded by the European Union through the Erasmus+ programme, bringing together partners from Bulgaria, Italy, France, Germany, North Macedonia, and Spain.'}</p>
-      <h2>Environmental Education Toolkit</h2>
-      <p>Our toolkit includes 15 participatory activities adapted for environmental educators and youth workers operating in European parks. These activities cover biodiversity, climate, water, and sustainability through sensory, cooperative, simulation, debate, mapping, and ideation methodologies.</p>
-      <div style="margin-top:1.5rem">
-        <a href="#" class="btn btn-primary" onclick="navigate('activities')">Explore Activities</a>
-      </div>
-    </div>
-  `;
-}
-
-function renderSearch() {
-  return `
-    <div class="page-header">
-      <h1>${t('searchTitle')}</h1>
-      <p>${t('searchSubtitle')}</p>
-    </div>
-    <div class="search-section">
-      <div class="search-filters">
-        <div class="filter-group">
-          <label>${t('country')}</label>
-          <select id="filterCountry" onchange="filterParks()">
-            <option value="">${t('allCountries')}</option>
-            ${COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-          </select>
+    case 'themes':
+      const themeKeys = Object.keys(HuntGenerator.themes);
+      if (!d.themes) d.themes = [];
+      body = `
+        <p style="margin-bottom:16px;color:var(--text-secondary)">Select one or more environmental themes for your treasure hunt stations.</p>
+        <div class="checkbox-grid">
+          ${themeKeys.map(key => {
+            const th = HuntGenerator.themes[key];
+            return `<label class="checkbox-pill ${d.themes.includes(key) ? 'selected' : ''}" onclick="toggleTheme('${key}')">
+              <input type="checkbox" ${d.themes.includes(key) ? 'checked' : ''}> ${th.icon} ${th.label}
+            </label>`;
+          }).join('')}
         </div>
-        <div class="filter-group">
-          <label>${t('city')}</label>
-          <select id="filterCity" onchange="filterParks()">
-            <option value="">${t('allCities')}</option>
-            ${CITIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-          </select>
-        </div>
-        <div class="filter-group">
-          <label>${t('parkName')}</label>
-          <input type="text" id="filterName" placeholder="${t('searchPlaceholder')}" oninput="filterParks()">
-        </div>
-      </div>
-      <div class="amenities-section">
-        <div class="amenities-toggle" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'grid' : 'none'">
-          ▸ ${t('amenitiesFilter')}
-        </div>
-        <div class="amenities-grid" style="display:none">
-          ${AMENITIES.map(a => `
-            <label class="amenity-checkbox">
-              <input type="checkbox" value="${a}" onchange="filterParks()"> ${a}
-            </label>
-          `).join('')}
-        </div>
-      </div>
-      <p class="parks-count" id="parksCount"></p>
-      <div class="parks-grid" id="parksGrid"></div>
-    </div>
-  `;
-}
+        ${d.themes.length > 0 ? `<p class="helper-text" style="margin-top:12px">${d.themes.length} theme${d.themes.length > 1 ? 's' : ''} selected</p>` : ''}
+      `;
+      break;
 
-function initSearch() { filterParks(); }
-
-function filterParks() {
-  const country = document.getElementById('filterCountry')?.value || '';
-  const city = document.getElementById('filterCity')?.value || '';
-  const name = (document.getElementById('filterName')?.value || '').toLowerCase();
-  const checkedAmenities = [...document.querySelectorAll('.amenity-checkbox input:checked')].map(c => c.value);
-
-  let filtered = PARKS.filter(p => {
-    if (country && p.country !== country) return false;
-    if (city && p.city !== city) return false;
-    if (name && !p.name.toLowerCase().includes(name)) return false;
-    if (checkedAmenities.length > 0) {
-      if (!checkedAmenities.every(a => p.amenities.includes(a))) return false;
-    }
-    return true;
-  });
-
-  document.getElementById('parksCount').textContent = t('showingParks').replace('{count}', filtered.length);
-  document.getElementById('parksGrid').innerHTML = filtered.map(p => renderParkCard(p)).join('');
-}
-
-function renderParkCard(park) {
-  const img = park.images.length > 0
-    ? `<img class="park-card-img" src="${park.images[0]}" alt="${park.name}" loading="lazy">`
-    : `<div class="park-card-img" style="display:flex;align-items:center;justify-content:center;color:var(--muted-green);font-size:3rem">🌿</div>`;
-  return `
-    <div class="park-card" onclick="showParkModal('${park.id}')">
-      ${img}
-      <div class="park-card-body">
-        <h3>${park.name}</h3>
-        <div class="park-card-location">
-          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          ${park.city}, ${park.country}
-        </div>
-        <div class="park-card-tags">
-          ${park.amenities.slice(0, 4).map(a => `<span class="park-tag">${a}</span>`).join('')}
-          ${park.amenities.length > 4 ? `<span class="park-tag">+${park.amenities.length - 4}</span>` : ''}
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function showParkModal(id) {
-  const park = PARKS.find(p => p.id === id);
-  if (!park) return;
-  modalGalleryIndex = 0;
-
-  const galleryHtml = park.images.length > 0 ? `
-    <div class="modal-gallery" id="modalGallery">
-      <img src="${park.images[0]}" alt="${park.name}" id="modalGalleryImg">
-      ${park.images.length > 1 ? `
-        <button class="modal-gallery-nav prev" onclick="galleryNav(-1, '${id}')">‹</button>
-        <button class="modal-gallery-nav next" onclick="galleryNav(1, '${id}')">›</button>
-      ` : ''}
-    </div>
-  ` : `<div class="modal-gallery" style="background:hsl(var(--muted));display:flex;align-items:center;justify-content:center;font-size:5rem">🌿</div>`;
-
-  const modal = document.createElement('div');
-  modal.className = 'modal-overlay';
-  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
-  modal.innerHTML = `
-    <div class="modal-content">
-      <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>
-      ${galleryHtml}
-      <div class="modal-body">
-        <h2>${park.name}</h2>
-        <div class="location">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="var(--primary-color)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          ${park.city}, ${park.country}
-        </div>
-        <p class="description">${park.description}</p>
-        <div class="details-grid">
-          ${park.address ? `<div class="detail-item"><span class="label">Address:</span> <span class="value">${park.address}</span></div>` : ''}
-          ${park.size ? `<div class="detail-item"><span class="label">Size:</span> <span class="value">${park.size}</span></div>` : ''}
-          ${park.hours ? `<div class="detail-item"><span class="label">Hours:</span> <span class="value">${park.hours}</span></div>` : ''}
-          ${park.managedBy ? `<div class="detail-item"><span class="label">Managed by:</span> <span class="value">${park.managedBy}</span></div>` : ''}
-        </div>
-        <div style="margin-top:0.75rem">
-          <h4 style="font-size:13px;font-weight:600;margin-bottom:0.375rem">Amenities</h4>
-          <div class="park-card-tags">
-            ${park.amenities.map(a => `<span class="park-tag">${a}</span>`).join('')}
+    case 'group':
+      body = `
+        <div class="field-row">
+          <div class="field-group">
+            <label>Age Group</label>
+            <select id="ageGroup" onchange="builderState.data.ageGroup=this.value">
+              <option value="6-8" ${d.ageGroup==='6-8'?'selected':''}>6–8 years</option>
+              <option value="8-12" ${d.ageGroup==='8-12'||!d.ageGroup?'selected':''}>8–12 years</option>
+              <option value="12-16" ${d.ageGroup==='12-16'?'selected':''}>12–16 years</option>
+              <option value="16-18" ${d.ageGroup==='16-18'?'selected':''}>16–18 years</option>
+              <option value="18+" ${d.ageGroup==='18+'?'selected':''}>18+ (Adults)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Group Size</label>
+            <select id="groupSize" onchange="builderState.data.groupSize=this.value">
+              <option value="5-10" ${d.groupSize==='5-10'?'selected':''}>5–10 participants</option>
+              <option value="10-20" ${d.groupSize==='10-20'?'selected':''}>10–20 participants</option>
+              <option value="15-25" ${d.groupSize==='15-25'||!d.groupSize?'selected':''}>15–25 participants</option>
+              <option value="25-40" ${d.groupSize==='25-40'?'selected':''}>25–40 participants</option>
+              <option value="40+" ${d.groupSize==='40+'?'selected':''}>40+ participants</option>
+            </select>
           </div>
         </div>
+      `;
+      break;
+
+    case 'config':
+      body = `
+        <div class="field-row">
+          <div class="field-group">
+            <label>Duration (minutes)</label>
+            <select id="duration" onchange="builderState.data.duration=parseInt(this.value)">
+              <option value="30" ${d.duration===30?'selected':''}>30 min</option>
+              <option value="45" ${d.duration===45?'selected':''}>45 min</option>
+              <option value="60" ${d.duration===60||!d.duration?'selected':''}>60 min</option>
+              <option value="90" ${d.duration===90?'selected':''}>90 min</option>
+              <option value="120" ${d.duration===120?'selected':''}>120 min</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Number of Stations</label>
+            <select id="numStations" onchange="builderState.data.numStations=parseInt(this.value)">
+              ${[4,5,6,7,8,10].map(n => `<option value="${n}" ${(d.numStations||6)===n?'selected':''}>${n} stations</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Difficulty</label>
+          <div class="radio-cards">
+            ${['easy','medium','hard'].map(diff => `
+              <div class="radio-card ${(d.difficulty||'medium')===diff?'selected':''}" onclick="builderState.data.difficulty='${diff}';renderBuilderStep()">
+                <div class="radio-dot"></div>
+                <div class="radio-card-content">
+                  <h4>${diff === 'easy' ? '🟢 Easy' : diff === 'medium' ? '🟡 Medium' : '🔴 Hard'}</h4>
+                  <p>${diff === 'easy' ? 'Simple observations and counting. Best for younger groups.' : diff === 'medium' ? 'Balanced mix of observation, comparison, and writing.' : 'Complex tasks with measurement, analysis, and discussion.'}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      break;
+
+    case 'review':
+      const park = d.park ? PARKS.find(p => p.id === d.park) : null;
+      const completedCount = [d.name, d.useCase, d.themes && d.themes.length > 0, d.ageGroup || true, d.duration || true].filter(Boolean).length;
+      body = `
+        <div style="background:var(--green-50);border:1.5px solid var(--green-200);border-radius:var(--radius-sm);padding:16px;margin-bottom:24px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">📊</span>
+          <span style="font-size:14px;color:var(--green-700);font-weight:500">${completedCount} of ${BUILDER_STEPS.length} sections configured</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+          <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
+            <div style="font-size:12px;color:var(--text-muted)">Hunt Name</div>
+            <div style="font-weight:600">${d.name || 'Not set'}</div>
+          </div>
+          <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
+            <div style="font-size:12px;color:var(--text-muted)">Park</div>
+            <div style="font-weight:600">${park ? park.name : 'Not selected'}</div>
+          </div>
+          <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
+            <div style="font-size:12px;color:var(--text-muted)">Use Case</div>
+            <div style="font-weight:600">${d.useCase ? d.useCase.charAt(0).toUpperCase() + d.useCase.slice(1) : 'Not set'}</div>
+          </div>
+          <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
+            <div style="font-size:12px;color:var(--text-muted)">Themes</div>
+            <div style="font-weight:600">${d.themes && d.themes.length ? d.themes.map(t => HuntGenerator.themes[t].icon).join(' ') : 'None selected'}</div>
+          </div>
+          <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
+            <div style="font-size:12px;color:var(--text-muted)">Duration / Stations</div>
+            <div style="font-weight:600">${d.duration || 60} min · ${d.numStations || 6} stations</div>
+          </div>
+          <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
+            <div style="font-size:12px;color:var(--text-muted)">Difficulty</div>
+            <div style="font-weight:600">${d.difficulty ? d.difficulty.charAt(0).toUpperCase() + d.difficulty.slice(1) : 'Medium'}</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Organisation Name <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+            <input type="text" value="${d.organisation||''}" oninput="builderState.data.organisation=this.value" placeholder="Your organisation">
+          </div>
+          <div class="field-group">
+            <label>Contact Email <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+            <input type="email" value="${d.contactEmail||''}" oninput="builderState.data.contactEmail=this.value" placeholder="email@example.com">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Additional Notes <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+          <textarea oninput="builderState.data.notes=this.value" placeholder="Any special requirements or notes...">${d.notes||''}</textarea>
+        </div>
+        <div style="text-align:center;margin-top:32px">
+          <button class="btn btn-generate" onclick="generateHunt()" style="font-size:18px;padding:18px 48px">
+            ✨ Generate Treasure Hunt
+          </button>
+        </div>
+        <div id="huntResult"></div>
+      `;
+      break;
+  }
+
+  content.innerHTML = `
+    <div class="step-header">
+      <div class="step-header-icon">${step.icon}</div>
+      <h2>${step.title}</h2>
+      <p>${step.desc}</p>
+    </div>
+    ${body}
+    <div class="builder-nav">
+      ${builderState.step > 0 ? `<button class="btn btn-secondary" onclick="goToBuilderStep(${builderState.step - 1})">← Back</button>` : '<div></div>'}
+      ${builderState.step < BUILDER_STEPS.length - 1 ? `<button class="btn btn-primary" onclick="goToBuilderStep(${builderState.step + 1})">Next →</button>` : '<div></div>'}
+    </div>
+  `;
+}
+
+function toggleTheme(key) {
+  if (!builderState.data.themes) builderState.data.themes = [];
+  const idx = builderState.data.themes.indexOf(key);
+  if (idx >= 0) builderState.data.themes.splice(idx, 1);
+  else builderState.data.themes.push(key);
+  renderBuilderStep();
+}
+
+function generateHunt() {
+  const d = builderState.data;
+  if (!d.themes || d.themes.length === 0) d.themes = ['biodiversity', 'trees'];
+  if (!d.name) d.name = 'My Treasure Hunt';
+
+  generatedHunt = HuntGenerator.generate({
+    name: d.name,
+    park: d.park,
+    useCase: d.useCase || 'school',
+    themes: d.themes,
+    ageGroup: d.ageGroup || '8-12',
+    groupSize: d.groupSize || '15-25',
+    duration: d.duration || 60,
+    difficulty: d.difficulty || 'medium',
+    numStations: d.numStations || 6,
+    language: currentLang,
+    organisation: d.organisation || '',
+    contactEmail: d.contactEmail || '',
+    notes: d.notes || ''
+  });
+
+  const container = document.getElementById('huntResult');
+  container.innerHTML = `
+    <div class="result-banner" style="margin-top:32px">
+      <div class="result-banner-text">
+        <h3>🎉 Hunt Ready!</h3>
+        <p>Your treasure hunt "${generatedHunt.name}" has been generated with ${generatedHunt.numStations} stations.</p>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-primary" onclick="showPreview()">👁️ Preview</button>
+        <button class="btn btn-download" onclick="HuntGenerator.downloadPDF(generatedHunt)">📄 Download PDF</button>
+        <button class="btn btn-download" onclick="HuntGenerator.downloadWord(generatedHunt)">📝 Download Word</button>
       </div>
     </div>
   `;
-  document.body.appendChild(modal);
+  container.scrollIntoView({ behavior: 'smooth' });
 }
 
-function galleryNav(dir, id) {
-  const park = PARKS.find(p => p.id === id);
-  if (!park) return;
-  modalGalleryIndex = (modalGalleryIndex + dir + park.images.length) % park.images.length;
-  document.getElementById('modalGalleryImg').src = park.images[modalGalleryIndex];
-}
+function showPreview() {
+  if (!generatedHunt) return;
+  const h = generatedHunt;
+  const parkName = h.park ? h.park.name : 'Custom Location';
 
-// ===== Map =====
-function renderMap() {
-  return `
-    <div class="map-container">
-      <div id="leaflet-map"></div>
-      <div class="map-sidebar">
-        <h3>${t('mapTitle') || 'Park Map'}</h3>
-        <p style="font-size:13px;color:var(--muted-green);margin-bottom:0.75rem">${PARKS.length} parks mapped across Europe</p>
-        <div id="mapParksList"></div>
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🗺️ ${h.name}</h2>
+        <div class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</div>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted);margin-bottom:16px">📍 ${parkName}</p>
+        <div class="preview-meta">
+          <div class="preview-meta-item"><div class="label">Duration</div><div class="value">${h.duration}</div></div>
+          <div class="preview-meta-item"><div class="label">Stations</div><div class="value">${h.numStations}</div></div>
+          <div class="preview-meta-item"><div class="label">Pace</div><div class="value">${h.pace}</div></div>
+          <div class="preview-meta-item"><div class="label">Tone</div><div class="value">${h.tone}</div></div>
+        </div>
+        <div class="preview-themes">
+          ${h.themes.map(t => `<span class="preview-theme-tag">${t.icon} ${t.label}</span>`).join('')}
+        </div>
+        <h3 style="font-family:var(--font-heading);font-size:16px;margin-bottom:16px">Stations Overview</h3>
+        ${h.stations.map(s => `
+          <div class="station-card">
+            <div class="station-header">
+              <span class="station-label">Station ${s.number}</span>
+              <span>${s.activityTypes.map(t => `<span class="station-type">${t}</span>`).join(' ')}</span>
+            </div>
+            <div class="station-name">${s.name}</div>
+            <div class="station-distance">
+              ${s.distance ? `📍 ${s.distance}m from previous · ⏱️ ${s.timeEstimate}` : `📍 Starting point · ⏱️ ${s.timeEstimate}`}
+            </div>
+            <div style="margin-top:10px">
+              ${s.tasks.map(t => `
+                <div style="font-size:13px;color:var(--text-secondary);padding:6px 0;border-top:1px solid var(--border)">
+                  <strong style="color:var(--green-700)">${t.type}:</strong> ${t.task}
+                </div>
+              `).join('')}
+            </div>
+            ${s.tips ? `<div style="font-size:12px;color:var(--text-muted);margin-top:8px;font-style:italic">💡 ${s.tips}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Close</button>
+        <button class="btn btn-download" onclick="HuntGenerator.downloadPDF(generatedHunt)">📄 Download PDF</button>
+        <button class="btn btn-download" onclick="HuntGenerator.downloadWord(generatedHunt)">📝 Download Word</button>
       </div>
     </div>
   `;
+  document.body.appendChild(overlay);
 }
 
-function initMap() {
-  if (leafletMap) { leafletMap.remove(); leafletMap = null; }
-  leafletMap = L.map('leaflet-map').setView([45, 10], 4);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 18
-  }).addTo(leafletMap);
-
-  const greenIcon = L.divIcon({
-    className: 'custom-marker',
-    html: `<div style="background:#2E6047;width:26px;height:26px;border-radius:50%;border:2.5px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center">
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-    </div>`,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13]
-  });
-
-  PARKS.forEach(park => {
-    const marker = L.marker([park.lat, park.lng], { icon: greenIcon }).addTo(leafletMap);
-    marker.bindPopup(`<strong>${park.name}</strong><br>${park.city}, ${park.country}<br><small>${park.description.substring(0, 100)}...</small>`);
-  });
-
-  const listEl = document.getElementById('mapParksList');
-  if (listEl) {
-    listEl.innerHTML = PARKS.map(p => `
-      <div style="padding:0.375rem 0;border-bottom:1px solid var(--border-color);cursor:pointer;font-size:13px" onclick="leafletMap.setView([${p.lat},${p.lng}],13)">
-        <div style="font-weight:600">${p.name}</div>
-        <div style="font-size:12px;color:var(--muted-green)">${p.city}, ${p.country}</div>
-      </div>
-    `).join('');
-  }
-
-  setTimeout(() => leafletMap.invalidateSize(), 200);
-}
-
-// ===== Treasure Hunt Builder =====
-function renderHuntFields(fields) {
-  if (!fields || fields.length === 0) {
-    return `<div style="text-align:center;padding:2rem;color:var(--muted-green)">
-      <p style="font-size:1.5rem;margin-bottom:0.75rem">✅</p>
-      <p>Review all your entries above and submit your treasure hunt!</p>
-    </div>`;
-  }
-  return fields.map(f => {
-    if (f.type === 'text') return `<label>${f.label}</label><input type="text" placeholder="${f.placeholder || ''}">`;
-    if (f.type === 'textarea') return `<label>${f.label}</label><textarea placeholder="${f.placeholder || ''}"></textarea>`;
-    if (f.type === 'select') return `<label>${f.label}</label><select>${f.options.map(o => `<option>${o}</option>`).join('')}</select>`;
-    if (f.type === 'checkboxes') return `<label>${f.label}</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.375rem;margin-bottom:0.75rem">${f.options.map(o => `<label class="amenity-checkbox"><input type="checkbox"> ${o}</label>`).join('')}</div>`;
-    return '';
-  }).join('');
-}
-
-function initHuntBuilder() {
-  currentHuntStep = 0;
-}
-
-function goHuntStep(step) {
-  currentHuntStep = step;
-  document.querySelectorAll('.hunt-step').forEach((el, i) => el.classList.toggle('active', i === step));
-  document.querySelectorAll('.hunt-sidebar-step').forEach((el, i) => {
-    el.classList.remove('active', 'completed');
-    if (i === step) el.classList.add('active');
-    else if (i < step) el.classList.add('completed');
-  });
-  // Scroll form content to top
-  const content = document.querySelector('.hunt-content');
-  if (content) content.scrollTop = 0;
-}
-
-function submitHunt() {
-  alert('Your treasure hunt has been submitted! Our team will review it and add it to the ParkConnect platform.');
-}
-
-// ===== Activities =====
-function renderActivities() {
-  return `
-    <section class="activities-hero">
-      <div class="subtitle">${t('activitiesSubtitle')}</div>
-      <h1>${t('activitiesTitle')}</h1>
-      <p>${t('activitiesDesc')}</p>
-      <div class="buttons">
-        <a href="#activities-list" class="btn btn-primary">${t('browseActivities')}</a>
-        <a href="#" class="btn btn-secondary" onclick="alert('PDF download coming soon!')">${t('downloadPdf')}</a>
-      </div>
-    </section>
-    <div class="activities-info">
-      <div class="activities-info-item">
-        <div class="label">${t('forLabel')}</div>
-        <div class="value">${t('forValue')}</div>
-      </div>
-      <div class="activities-info-item">
-        <div class="label">${t('agesLabel')}</div>
-        <div class="value">${t('agesValue')}</div>
-      </div>
-      <div class="activities-info-item">
-        <div class="label">${t('settingLabel')}</div>
-        <div class="value">${t('settingValue')}</div>
-      </div>
-      <div class="activities-info-item">
-        <div class="label">${t('languagesLabel')}</div>
-        <div class="value">${t('languagesValue')}</div>
-      </div>
+// ===== ACTIVITIES PAGE =====
+function renderActivities(app) {
+  app.innerHTML = `
+    <div class="activities-hero">
+      <h1>Activity Library</h1>
+      <p>Browse our collection of environmental education activities, each tested in parks across Europe.</p>
     </div>
-    <div class="activities-section">
-      <h2>${t('howToUse')}</h2>
-      <p style="margin-top:1rem;color:var(--muted-green);font-size:14px">${t('howToUseDesc') || 'These 15 participatory activities are adapted for environmental educators and youth workers operating in European parks under the ParkConnect framework.'}</p>
-      <div class="criteria-cards">
-        <div class="criteria-card"><h4>Direct environmental focus</h4><p>Conservation, biodiversity, climate, water, sustainable consumption.</p></div>
-        <div class="criteria-card"><h4>Field-adaptable</h4><p>Executable in a park with minimal logistics; outdoor variants prioritised.</p></div>
-        <div class="criteria-card"><h4>Youth-appropriate</h4><p>Ages 12–30, with explicit adaptations for younger and older groups.</p></div>
-        <div class="criteria-card"><h4>Methodological variety</h4><p>Sensory, cooperative, simulation, debate, mapping, ideation.</p></div>
-        <div class="criteria-card"><h4>Duration & difficulty mix</h4><p>From 10 min at level 1 to 150 min at level 4.</p></div>
-      </div>
-    </div>
-    <div class="activities-section" id="activities-list">
-      <h2>${t('the15Activities')}</h2>
-      <p style="margin-top:1rem;color:var(--muted-green);font-size:14px">${t('activitiesListDesc') || 'Ordered from easier to more complex.'}</p>
-      <div class="activities-filters">
-        <div><label>${t('search')}</label><input type="text" id="actSearch" placeholder="e.g. water, climate, mapping" oninput="filterActivities()"></div>
-        <div><label>${t('difficulty')}</label><select id="actDifficulty" onchange="filterActivities()"><option value="">${t('allLevels')}</option><option value="1">1 — Easy</option><option value="2">2 — Moderate</option><option value="3">3 — Moderate / Advanced</option><option value="4">4 — Advanced</option></select></div>
-        <div><label>${t('duration')}</label><select id="actDuration" onchange="filterActivities()"><option value="">${t('anyLength')}</option><option value="short">Up to 30 min</option><option value="mid">30–90 min</option><option value="long">90 min+</option></select></div>
-        <div><label>${t('setting')}</label><select id="actSetting" onchange="filterActivities()"><option value="">${t('anywhere')}</option><option value="outdoor">Outdoors</option><option value="indoor">Indoors</option></select></div>
-      </div>
-      <div class="activities-controls">
-        <span id="actCount">${t('showingActivities').replace('{count}', ACTIVITIES.length)}</span>
-        <div>
-          <button onclick="toggleAllActivities(true)">${t('openAll')}</button> · <button onclick="toggleAllActivities(false)">${t('closeAll')}</button>
+    <div class="page-container" style="max-width:900px">
+      <div class="filters-bar">
+        <div class="field-group">
+          <label>Search</label>
+          <input type="text" id="actSearch" placeholder="Search activities..." oninput="filterActivities()">
+        </div>
+        <div class="field-group">
+          <label>Level</label>
+          <select id="actLevel" onchange="filterActivities()">
+            <option value="">All Levels</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Setting</label>
+          <select id="actSetting" onchange="filterActivities()">
+            <option value="">All Settings</option><option value="Outdoor">Outdoor</option><option value="Indoor">Indoor</option>
+          </select>
         </div>
       </div>
-      <div id="activitiesList"></div>
+      <div id="actList"></div>
     </div>
-    <section style="background:hsl(150,35%,23%);color:white;text-align:center;padding:2.5rem 2rem">
-      <h2 style="font-family:var(--font-heading);font-size:1.5rem;font-weight:600;margin-bottom:0.75rem">Run these activities in your park</h2>
-      <p style="opacity:0.7;max-width:500px;margin:0 auto 1.5rem;font-size:14px">Use the treasure hunt builder to design complete outdoor learning experiences incorporating these activities.</p>
-      <a href="#" class="btn btn-primary" onclick="navigate('home')" style="background:white;color:var(--text-color)">Start Building</a>
-    </section>
   `;
+  renderActivityList(ACTIVITIES);
 }
-
-function initActivities() { filterActivities(); }
 
 function filterActivities() {
-  const search = (document.getElementById('actSearch')?.value || '').toLowerCase();
-  const difficulty = document.getElementById('actDifficulty')?.value || '';
-  const duration = document.getElementById('actDuration')?.value || '';
-  const setting = document.getElementById('actSetting')?.value || '';
-
-  let filtered = ACTIVITIES.filter(a => {
-    if (search && !(a.title.toLowerCase().includes(search) || a.titleEs.toLowerCase().includes(search) ||
-        a.objectives.join(' ').toLowerCase().includes(search) || a.materials.toLowerCase().includes(search))) return false;
-    if (difficulty && a.level !== parseInt(difficulty)) return false;
-    if (duration) {
-      const mins = parseDuration(a.duration);
-      if (duration === 'short' && mins > 30) return false;
-      if (duration === 'mid' && (mins < 30 || mins > 90)) return false;
-      if (duration === 'long' && mins < 90) return false;
-    }
-    if (setting === 'outdoor' && !a.setting.toLowerCase().includes('outdoor')) return false;
-    if (setting === 'indoor' && !a.setting.toLowerCase().includes('indoor')) return false;
-    return true;
-  });
-
-  document.getElementById('actCount').textContent = `Showing ${filtered.length === ACTIVITIES.length ? 'all ' : ''}${filtered.length} activities`;
-  document.getElementById('activitiesList').innerHTML = filtered.map(a => renderActivityAccordion(a)).join('');
+  const search = document.getElementById('actSearch').value.toLowerCase();
+  const level = document.getElementById('actLevel').value;
+  const setting = document.getElementById('actSetting').value;
+  let filtered = ACTIVITIES;
+  if (search) filtered = filtered.filter(a => a.title.toLowerCase().includes(search) || (a.titleEs && a.titleEs.toLowerCase().includes(search)));
+  if (level) filtered = filtered.filter(a => a.level === parseInt(level));
+  if (setting) filtered = filtered.filter(a => a.setting.includes(setting));
+  renderActivityList(filtered);
 }
 
-function parseDuration(dur) {
-  const match = dur.match(/(\d+)/g);
-  if (!match) return 0;
-  return match.length > 1 ? parseInt(match[1]) : parseInt(match[0]);
-}
-
-function renderActivityAccordion(activity) {
-  const levelLabels = {1:'Easy',2:'Moderate',3:'Moderate / Advanced',4:'Advanced'};
-  return `
-    <div class="activity-accordion" data-id="${activity.id}">
-      <div class="activity-header" onclick="this.parentElement.classList.toggle('open')">
-        <span class="activity-number">${String(activity.id).padStart(2, '0')}</span>
+function renderActivityList(activities) {
+  document.getElementById('actList').innerHTML = activities.map(a => `
+    <div class="activity-accordion" id="act-${a.id}">
+      <div class="activity-header" onclick="document.getElementById('act-${a.id}').classList.toggle('open')">
+        <div class="activity-num">${a.id}</div>
         <div class="activity-title-block">
-          <h3>${activity.title}</h3>
-          <span class="subtitle">${activity.titleEs}</span>
+          <h3>${a.title}</h3>
+          ${a.titleEs ? `<div class="subtitle">${a.titleEs}</div>` : ''}
         </div>
         <div class="activity-tags">
-          <span class="activity-tag tag-duration">${activity.duration}</span>
-          <span class="activity-tag tag-level">Level ${activity.level}</span>
-          <span class="activity-tag tag-setting">${activity.setting}</span>
+          <span class="activity-tag dur">⏱️ ${a.duration}</span>
+          <span class="activity-tag lvl">Level ${a.level}</span>
+          <span class="activity-tag set">${a.setting}</span>
         </div>
         <div class="activity-expand">+</div>
       </div>
       <div class="activity-body">
         <div class="activity-meta">
-          <div class="activity-meta-item"><div class="label">Duration</div><div class="value">${activity.duration}</div></div>
-          <div class="activity-meta-item"><div class="label">Age</div><div class="value">${activity.ages}</div></div>
-          <div class="activity-meta-item"><div class="label">Group</div><div class="value">${activity.group}</div></div>
-          <div class="activity-meta-item"><div class="label">Difficulty</div><div class="value">${activity.level} / 4 — ${levelLabels[activity.level]}</div></div>
-          <div class="activity-meta-item"><div class="label">Setting</div><div class="value">${activity.settingDetail}</div></div>
+          <div class="activity-meta-item"><div class="label">Ages</div><div class="value">${a.ages}</div></div>
+          <div class="activity-meta-item"><div class="label">Group Size</div><div class="value">${a.group}</div></div>
+          <div class="activity-meta-item"><div class="label">Setting</div><div class="value">${a.settingDetail || a.setting}</div></div>
         </div>
-        <h4>${t('learningObjectives')}</h4>
-        <ul>${activity.objectives.map(o => `<li>${o}</li>`).join('')}</ul>
-        <h4>${t('materials')}</h4>
-        <p>${activity.materials}</p>
-        <h4>${t('stepByStep')}</h4>
-        <ol>${activity.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-        <h4>${t('debriefQuestions')}</h4>
-        <ul>${activity.debrief.map(d => `<li>${d}</li>`).join('')}</ul>
-        <h4>${t('educatorTips')}</h4>
-        <p>${activity.tips}</p>
-        <h4>${t('adaptations')}</h4>
-        <div class="adaptation-row"><span class="adaptation-label">${t('youngerGroups')}</span><span>${activity.adaptations.younger}</span></div>
-        <div class="adaptation-row"><span class="adaptation-label">${t('olderAdvanced')}</span><span>${activity.adaptations.advanced}</span></div>
-        <div class="adaptation-row"><span class="adaptation-label">${t('outdoorIndoor')}</span><span>${activity.adaptations.setting}</span></div>
-        <div class="activity-source"><strong>${t('source')}:</strong> ${activity.source}</div>
+        <h4>Objectives</h4>
+        <ul>${a.objectives.map(o => `<li>${o}</li>`).join('')}</ul>
+        <h4>Materials</h4>
+        <p>${a.materials}</p>
+        <h4>Steps</h4>
+        <ol>${a.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        <h4>Debrief Questions</h4>
+        <ul>${a.debrief.map(d => `<li>${d}</li>`).join('')}</ul>
+        ${a.tips ? `<h4>Tips</h4><p>${a.tips}</p>` : ''}
+        ${a.adaptations ? `
+          <h4>Adaptations</h4>
+          <ul>
+            ${a.adaptations.younger ? `<li><strong>Younger groups:</strong> ${a.adaptations.younger}</li>` : ''}
+            ${a.adaptations.advanced ? `<li><strong>Advanced:</strong> ${a.adaptations.advanced}</li>` : ''}
+            ${a.adaptations.setting ? `<li><strong>Setting:</strong> ${a.adaptations.setting}</li>` : ''}
+          </ul>
+        ` : ''}
+        <div class="activity-source">Source: ${a.source}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== MAP PAGE =====
+function renderMap(app) {
+  app.innerHTML = `
+    <div class="map-layout">
+      <div id="leaflet-map"></div>
+      <div class="map-sidebar">
+        <h3 style="margin-bottom:2px">Partner Parks</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">${PARKS.length} parks across Europe</p>
+        <input type="text" id="mapSearch" placeholder="Search parks..." oninput="filterMapParks()" style="margin-bottom:16px">
+        <div id="mapParkList"></div>
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+    leafletMap = L.map('leaflet-map').setView([45, 10], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(leafletMap);
+
+    PARKS.forEach(p => {
+      if (p.lat && p.lng) {
+        L.marker([p.lat, p.lng])
+          .addTo(leafletMap)
+          .bindPopup(`<strong>${p.name}</strong><br>${p.city}, ${p.country}<br><a href="#" onclick="showParkModal('${p.id}');return false">View Details</a>`);
+      }
+    });
+
+    renderMapParkList(PARKS);
+  }, 100);
+}
+
+function filterMapParks() {
+  const q = document.getElementById('mapSearch').value.toLowerCase();
+  const filtered = q ? PARKS.filter(p => p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || p.country.toLowerCase().includes(q)) : PARKS;
+  renderMapParkList(filtered);
+}
+
+function renderMapParkList(parks) {
+  document.getElementById('mapParkList').innerHTML = parks.map(p => `
+    <div class="map-park-item" onclick="leafletMap.setView([${p.lat},${p.lng}],13);showParkModal('${p.id}')">
+      <h4>${p.name}</h4>
+      <p>${p.city}, ${p.country}</p>
+    </div>
+  `).join('');
+}
+
+// ===== ABOUT PAGE =====
+function renderAbout(app) {
+  app.innerHTML = `
+    <div class="page-container">
+      <div class="page-header">
+        <h1>About ParkConnect</h1>
+        <p>Connecting people, parks, and learning across Europe</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <h2>🌍 Our Mission</h2>
+          <p>ParkConnect is a European initiative dedicated to mapping parks and green spaces with environmental education potential. We believe that parks are powerful classrooms, and treasure hunts are an engaging way to unlock learning in nature.</p>
+          <h2>🎓 Environmental Education</h2>
+          <p>Our treasure hunt builder helps educators, youth workers, and families create structured outdoor learning experiences. Each hunt is designed around environmental themes — from biodiversity to climate change — with activities tested in parks across Europe.</p>
+          <h2>🤝 Partnership</h2>
+          <p>ParkConnect brings together partners from Spain, Bulgaria, Italy, France, Germany, North Macedonia, and beyond. Together, we are building a database of parks and educational resources that anyone can use.</p>
+        </div>
+        <div class="about-text">
+          <h2>🗺️ The Platform</h2>
+          <p>This treasure hunt builder allows you to select a park from our database, choose environmental themes, configure your group's needs, and generate a complete treasure hunt with stations, activities, and downloadable materials.</p>
+          <h2>📜 Licensing</h2>
+          <p>All content on ParkConnect is shared under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence, unless otherwise stated. You are free to use, adapt, and share the treasure hunts you create.</p>
+          <h2>📧 Contact</h2>
+          <p>For questions, partnerships, or to add your park to our database, contact us at <a href="mailto:info@parkconnect.eu" style="color:var(--green-700);font-weight:600">info@parkconnect.eu</a></p>
+          <p>Visit the main website at <a href="https://parkconnect.eu" target="_blank" style="color:var(--green-700);font-weight:600">parkconnect.eu</a></p>
+        </div>
       </div>
     </div>
   `;
 }
 
-function toggleAllActivities(open) {
-  document.querySelectorAll('.activity-accordion').forEach(el => {
-    if (open) el.classList.add('open');
-    else el.classList.remove('open');
-  });
-}
-
-// ===== Contact =====
-function renderContact() {
-  return `
-    <div class="page-header">
-      <h1>${t('contactTitle')}</h1>
-      <p>${t('contactDesc') || 'Have questions about ParkConnect? Get in touch with our team.'}</p>
-    </div>
-    <div class="contact-form">
-      <div class="form-group"><label>${t('yourName') || 'Your Name'}</label><input type="text" placeholder="Enter your name"></div>
-      <div class="form-group"><label>${t('yourEmail') || 'Your Email'}</label><input type="email" placeholder="Enter your email"></div>
-      <div class="form-group"><label>${t('subject') || 'Subject'}</label><input type="text" placeholder="What is this about?"></div>
-      <div class="form-group"><label>${t('message') || 'Message'}</label><textarea placeholder="Write your message..."></textarea></div>
-      <button class="btn btn-primary" onclick="alert('Thank you! Your message has been sent.')">${t('send') || 'Send Message'}</button>
-    </div>
-  `;
-}
-
-// ===== Init =====
+// ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
-  renderPage();
+  navigate('home');
 });
