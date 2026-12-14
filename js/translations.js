@@ -6,7 +6,7 @@ const TRANSLATIONS = {
     contact: "Contact", suggestPark: "Suggest Park", exploreParks: "Explore Parks", activities: "Activities",
     // Home
     heroTitle: "Design Your Own Environmental Treasure Hunt",
-    heroSubtitle: "Create engaging outdoor learning experiences in European parks. Use our builder to design treasure hunts that connect young people with nature and sustainability.",
+    heroSubtitle: "Tell us about your group, your park, and your goals — and we'll generate a bespoke environmental treasure hunt tailored to your needs.",
     startBuilding: "Start Building",
     exploreParksCta: "Explore Parks",
     feature1Title: "Tailored Themes",
