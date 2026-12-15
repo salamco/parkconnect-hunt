@@ -133,7 +133,7 @@ const PARKS = [
     size: "1,180,000 m²",
     hours: "6:00–24:00 (Apr–Sep), 6:00–22:00 (Oct–Mar)",
     description: "An iconic urban central park in Madrid with large trees, lakes, lawns, and vibrant cultural life. Originally a royal retreat, it now hosts 167 tree species including ginkgo and sequoia, botanical trails, guided tours, and an annual book fair.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Cuenca_Spain.jpg/640px-Cuenca_Spain.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Cuenca%2C_casas_colgadas.jpg/640px-Cuenca%2C_casas_colgadas.jpg"],
     amenities: ["Playground","Picnic Benches","Accessible Pathways","Public Bathrooms","Drinkable Water","Performance Space","Educational/Community Activities","Ecosystems & Biodiversity"],
     website: "https://www.esmadrid.com/en/tourist-information/retiro-park",
     managedBy: "Madrid City Council, Parks & Greenery Dept."
@@ -150,7 +150,7 @@ const PARKS = [
     size: "100,000 m²",
     hours: "Open 24 hours",
     description: "A residential green space with winding paths, mature trees, and open lawns. Used by families, neighbours, and visitors for recreation. Paved accessible walkways throughout.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Cuenca_Spain.jpg/640px-Cuenca_Spain.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Cuenca_%28Spain%29%2C_Parque_de_San_Juli%C3%A1n.jpg/640px-Cuenca_%28Spain%29%2C_Parque_de_San_Juli%C3%A1n.jpg"],
     amenities: ["Playground","Picnic Benches","Accessible Pathways","Drinkable Water","Shelters/Covered Areas"],
     website: "",
     managedBy: "Cuenca Town Hall"
@@ -167,7 +167,7 @@ const PARKS = [
     size: "597,000 m²",
     hours: "Open 24 hours",
     description: "One of the biggest parks in Madrid, inaugurated in 1983. Features a bandstand, iron-structure walkways, a central lake, a botanical garden, an ecological trail, a 750m bike lane, and sports courts.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Pradolongo_01.jpg/640px-Pradolongo_01.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Madrid_-_Parque_de_Pradolongo_-_20110418_164832.jpg/640px-Madrid_-_Parque_de_Pradolongo_-_20110418_164832.jpg"],
     amenities: ["Playground","Picnic Benches","Sport Facilities","Accessible Pathways","Drinkable Water","Public Bathrooms","Ecosystems & Biodiversity"],
     website: "",
     managedBy: "Ayuntamiento de Madrid"
@@ -184,7 +184,7 @@ const PARKS = [
     size: "30,000 m²",
     hours: "08:00–23:00 (May–Sep), 08:00–21:00 (Oct–Apr)",
     description: "A historic urban botanical park on Cádiz's waterfront, known for meticulously shaped trees, ornamental ponds, and outstanding plant diversity. Established in the 18th century and redesigned in the late 19th.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Park_Genoves_-_Cadiz%2C_Spain_-_panoramio_%281%29.jpg/640px-Park_Genoves_-_Cadiz%2C_Spain_-_panoramio_%281%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Parque_Genov%C3%A9s%2C_C%C3%A1diz%2C_Espa%C3%B1a%2C_2015-12-08%2C_DD_51.jpg/640px-Parque_Genov%C3%A9s%2C_C%C3%A1diz%2C_Espa%C3%B1a%2C_2015-12-08%2C_DD_51.jpg"],
     amenities: ["Playground","Picnic Benches","Accessible Pathways","Public Bathrooms","Ecosystems & Biodiversity","Educational/Community Activities"],
     website: "",
     managedBy: "Cádiz City Council, Parks & Gardens Dept."
@@ -201,7 +201,7 @@ const PARKS = [
     size: "340,000 m²",
     hours: "Open daily (8:00–22:00 approx.)",
     description: "A grand historic park with wide avenues, fountains, and ornamental gardens. Originally part of the Palace of San Telmo's private gardens, donated to the city in 1893. Home to palm trees, pines, and locally protected as a botanical heritage site.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Plaza_de_Espa%C3%B1a_-_Sevilla.jpg/640px-Plaza_de_Espa%C3%B1a_-_Sevilla.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Parque_de_Mar%C3%ADa_Luisa_-_Sevilla_2.jpg/640px-Parque_de_Mar%C3%ADa_Luisa_-_Sevilla_2.jpg"],
     amenities: ["Playground","Picnic Benches","Accessible Pathways","Public Bathrooms","Performance Space","Ecosystems & Biodiversity","Educational/Community Activities"],
     website: "",
     managedBy: "Seville Town Hall"
@@ -219,7 +219,7 @@ const PARKS = [
     size: "137,200 m²",
     hours: "Open 24 hours",
     description: "A beautiful historical urban park stretching through the heart of Cluj-Napoca with lakeside scenery, mature trees, and cultural events. Established in the 19th century, featuring a boating lake with boat rentals.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Parcul_Central_Cluj_3.jpg/640px-Parcul_Central_Cluj_3.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Cluj-Napoca_-_Parcul_Central_-_IMG_1683.jpg/640px-Cluj-Napoca_-_Parcul_Central_-_IMG_1683.jpg"],
     amenities: ["Picnic Benches","Accessible Pathways","Drinkable Water","Public Bathrooms","Performance Space","Water Sports/Swimming","Educational/Community Activities"],
     website: "",
     managedBy: "Cluj-Napoca City Hall, Parks & Recreation Dept."
@@ -237,7 +237,7 @@ const PARKS = [
     size: "180,000 m²",
     hours: "Open daily",
     description: "A large public green space combining urban recreation with ecological preservation. Located within the Riserva Naturale Laurentino–Acqua Acetosa, a nationally protected area in southern Rome.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Roma_dall%27aereo.jpg/640px-Roma_dall%27aereo.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Rome-VillaAda.jpg/640px-Rome-VillaAda.jpg"],
     amenities: ["Playground","Accessible Pathways","Natural Elements","Ecosystems & Biodiversity","Protected Area National"],
     website: "",
     managedBy: "Municipio Roma IX Eur"
@@ -254,7 +254,7 @@ const PARKS = [
     size: "40,000 m²",
     hours: "Open 24 hours",
     description: "A green area combining archaeological heritage, community farming, and biodiversity. Promotes social inclusion through horticultural therapy, urban agriculture, lavender fields, gravel paths, and small farming plots.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Parco_degli_Acquedotti_07.jpg/640px-Parco_degli_Acquedotti_07.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Roma_dall%27aereo.jpg/640px-Roma_dall%27aereo.jpg"],
     amenities: ["Playground","Accessible Pathways","Educational/Community Activities","Ecosystems & Biodiversity","Natural Elements"],
     website: "",
     managedBy: "Associazione Settimo Roma – Storto Prenestino"
@@ -271,7 +271,7 @@ const PARKS = [
     size: "Community garden",
     hours: "Open during events",
     description: "A community garden and social agriculture project in the outskirts of Rome, combining urban farming, environmental education, and social inclusion initiatives.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Parco_degli_Acquedotti_07.jpg/640px-Parco_degli_Acquedotti_07.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Parco_della_Caffarella_-_panoramio_%284%29.jpg/640px-Parco_della_Caffarella_-_panoramio_%284%29.jpg"],
     amenities: ["Educational/Community Activities","Natural Elements","Ecosystems & Biodiversity"],
     website: "",
     managedBy: "Community Association"
@@ -289,7 +289,7 @@ const PARKS = [
     size: "560,000 m²",
     hours: "Open 24 hours",
     description: "One of the oldest and most picturesque parks in Lviv, created in the late 19th century for the Galician Regional Exhibition. Features scenic terraces, ponds, about 200 tree and shrub species, and wide flat paths.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Stryiskyi_park_%28Lviv%29.jpg/640px-Stryiskyi_park_%28Lviv%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/%D0%A1%D1%82%D1%80%D0%B8%D0%B9%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B0%D1%80%D0%BA_02.jpg/640px-%D0%A1%D1%82%D1%80%D0%B8%D0%B9%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B0%D1%80%D0%BA_02.jpg"],
     amenities: ["Picnic Benches","Accessible Pathways","Natural Elements","Ecosystems & Biodiversity","Public Bathrooms"],
     website: "",
     managedBy: "Lviv Town Hall"
@@ -307,7 +307,7 @@ const PARKS = [
     size: "1,000,000 m²",
     hours: "Open 24 hours",
     description: "One of Poland's oldest and largest urban parks, known for its history, landscape design, and biodiversity. The famous Japanese Garden and ornamental ponds draw visitors year-round. Scenic bridges, rest areas, and water features throughout.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/John_of_Nepomuk_church_in_Park_Szczytnicki_in_Wroc%C5%82aw_Poland.jpg/640px-John_of_Nepomuk_church_in_Park_Szczytnicki_in_Wroc%C5%82aw_Poland.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Japanese_Garden_Wroclaw.jpg/640px-Japanese_Garden_Wroclaw.jpg"],
     amenities: ["Picnic Benches","Accessible Pathways","Natural Elements","Ecosystems & Biodiversity","Educational/Community Activities"],
     website: "",
     managedBy: "Wrocław City Greenery Board"
@@ -325,7 +325,7 @@ const PARKS = [
     size: "132 ha",
     hours: "Open access",
     description: "One of the largest parks in Sofia, featuring lakes, running paths, playgrounds, and rich biodiversity in the heart of the city.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/South_park%2C_Sofia.jpg/640px-South_park%2C_Sofia.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/NDK_and_South_Park%2C_Sofia.jpg/640px-NDK_and_South_Park%2C_Sofia.jpg"],
     amenities: ["Playground","Picnic Benches","Sport Facilities","Natural Elements","Accessible Pathways","Drinkable Water","Public Bathrooms"],
     website: "",
     managedBy: "Sofia Municipality"
@@ -342,7 +342,7 @@ const PARKS = [
     size: "360 ha",
     hours: "Open access",
     description: "The oldest and best-known park in Sofia with lakes, rose garden, sports facilities, and rich tree coverage dating back to the 1880s.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Borisova_gradina_Sofia_PDM.jpg/640px-Borisova_gradina_Sofia_PDM.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Borisova_gradina_lake%2C_Sofia.jpg/640px-Borisova_gradina_lake%2C_Sofia.jpg"],
     amenities: ["Playground","Picnic Benches","Sport Facilities","Natural Elements","Accessible Pathways","Performance Space","Public Bathrooms"],
     website: "",
     managedBy: "Sofia Municipality"
@@ -359,7 +359,7 @@ const PARKS = [
     size: "42 ha",
     hours: "Open access",
     description: "One of Turin's most popular parks along the Po river. Features a medieval village reconstruction, botanical garden, and extensive walking paths.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Parco_del_Valentino.jpg/640px-Parco_del_Valentino.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Castello_del_Valentino.jpg/640px-Castello_del_Valentino.jpg"],
     amenities: ["Playground","Picnic Benches","Natural Elements","Accessible Pathways","Public Bathrooms","Performance Space","Educational/Community Activities"],
     website: "",
     managedBy: "City of Turin"
@@ -376,7 +376,7 @@ const PARKS = [
     size: "39,941 ha",
     hours: "Open access",
     description: "Natural reserve in the Madonie Mountains of Sicily. Protected habitat with ancient forests, rare plants, and spectacular mountain landscapes.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Parco_delle_Madonie_Panorama.jpg/640px-Parco_delle_Madonie_Panorama.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Piano_Battaglia_Madonie.jpg/640px-Piano_Battaglia_Madonie.jpg"],
     amenities: ["Protected Area National","Natural Elements","Ecosystems & Biodiversity","Shelters/Covered Areas","Signs in Other Languages"],
     website: "",
     managedBy: "Ente Parco delle Madonie"
@@ -393,7 +393,7 @@ const PARKS = [
     size: "25 ha",
     hours: "7:00–21:00 (varies seasonally)",
     description: "One of the largest green spaces in Paris, featuring dramatic hills, a lake, waterfalls, and a temple perched on a cliff. A beloved urban retreat.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Parc_des_Buttes-Chaumont%2C_22_April_2007.jpg/640px-Parc_des_Buttes-Chaumont%2C_22_April_2007.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Passerelle_suspendue%2C_Buttes_Chaumont%2C_Paris_14_April_2014.jpg/640px-Passerelle_suspendue%2C_Buttes_Chaumont%2C_Paris_14_April_2014.jpg"],
     amenities: ["Playground","Picnic Benches","Natural Elements","Accessible Pathways","Public Bathrooms","Drinkable Water"],
     website: "",
     managedBy: "City of Paris"
@@ -410,7 +410,7 @@ const PARKS = [
     size: "210 ha",
     hours: "Open access",
     description: "Berlin's most popular inner-city park. A vast green oasis with lakes, gardens, monuments, and winding paths in the heart of the capital.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Tiergarten_-_Gro%C3%9Fer_Weg_-_Berlin%2C_April_2015_-_panoramio.jpg/640px-Tiergarten_-_Gro%C3%9Fer_Weg_-_Berlin%2C_April_2015_-_panoramio.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Siegess%C3%A4ule_from_the_air.jpg/640px-Siegess%C3%A4ule_from_the_air.jpg"],
     amenities: ["Playground","Picnic Benches","Natural Elements","Accessible Pathways","Public Bathrooms","Performance Space","Drinkable Water","Sport Facilities"],
     website: "",
     managedBy: "City of Berlin"
@@ -427,7 +427,7 @@ const PARKS = [
     size: "454,000 m²",
     hours: "Open access, 24 hours",
     description: "Skopje's largest and most iconic urban park, spanning over 454,000 m². Features tree-lined avenues, monuments, fountains, a zoo, playgrounds, and rare botanical species including ginkgo biloba and giant sequoia. A beloved green oasis in the heart of the city for recreation, culture, and education.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Skopski_Gradski_Park_%2876%29.jpg/640px-Skopski_Gradski_Park_%2876%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Skopje_X81.JPG/640px-Skopje_X81.JPG"],
     amenities: ["Playground","Picnic Benches","Sport Facilities","Accessible Pathways","Public Bathrooms","Drinkable Water","Nature Trails","Cultural Heritage Sites"],
     website: "",
     managedBy: "City of Skopje"
@@ -444,7 +444,7 @@ const PARKS = [
     size: "Large forest park",
     hours: "Open access",
     description: "A forest park and declared natural monument (since 2015) in the Gazi Baba municipality of Skopje. Dense woodland with walking trails, educational signage, and rich biodiversity. Ideal for nature-based learning and ecological observation.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Gazi_Baba_forest%2C_Skopje.jpg/640px-Gazi_Baba_forest%2C_Skopje.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Skopje_X81.JPG/640px-Skopje_X81.JPG"],
     amenities: ["Nature Trails","Educational Signage","Accessible Pathways","Picnic Benches","Wildlife Observation"],
     website: "",
     managedBy: "City of Skopje"
@@ -461,7 +461,7 @@ const PARKS = [
     size: "Medium urban park",
     hours: "Open access",
     description: "A historical park in central Skopje near the Parliament building. Features monuments, garden paths, and shaded rest areas. Named after the women fighters of World War II, it combines cultural heritage with green recreation space.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Skopje_X81.JPG/640px-Skopje_X81.JPG", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Skopje_-_panoramio_%2823%29.jpg/640px-Skopje_-_panoramio_%2823%29.jpg"],
     amenities: ["Accessible Pathways","Picnic Benches","Cultural Heritage Sites","Public Bathrooms"],
     website: "",
     managedBy: "City of Skopje"
@@ -478,7 +478,7 @@ const PARKS = [
     size: "Medium neighbourhood park",
     hours: "Open access",
     description: "A family-friendly neighbourhood park in the Gjorche Petrov municipality of Skopje. Features play areas, picnic zones, and a vintage locomotive exhibit. Popular with families and local community gatherings.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Skopje_X81.JPG/640px-Skopje_X81.JPG", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Skopje_-_panoramio_%2823%29.jpg/640px-Skopje_-_panoramio_%2823%29.jpg"],
     amenities: ["Playground","Picnic Benches","Sport Facilities","Cultural Heritage Sites"],
     website: "",
     managedBy: "Municipality of Gjorche Petrov"
@@ -495,7 +495,7 @@ const PARKS = [
     size: "Community park",
     hours: "Open access",
     description: "A peri-urban community park in Saraj on the outskirts of Skopje. Offers grassy fields, gathering zones, and informal trails. Provides a natural setting for outdoor education and community environmental activities.",
-    images: [],
+    images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Skopje_-_panoramio_%2823%29.jpg/640px-Skopje_-_panoramio_%2823%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Skopje_X81.JPG/640px-Skopje_X81.JPG"],
     amenities: ["Picnic Benches","Nature Trails","Open Fields"],
     website: "",
     managedBy: "Municipality of Saraj"
