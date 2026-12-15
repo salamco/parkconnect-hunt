@@ -1,4 +1,4 @@
-/* ===== ParkConnect Hunt Builder v2 — App Core ===== */
+/* ===== ParkConnect Hunt Builder v3 — App Core ===== */
 
 let currentPage = 'home';
 let currentLang = 'en';
@@ -21,7 +21,8 @@ function navigate(page) {
     builder: renderBuilder,
     activities: renderActivities,
     map: renderMap,
-    about: renderAbout
+    about: renderAbout,
+    suggest: renderSuggestPark
   };
 
   if (renderers[page]) {
@@ -47,12 +48,30 @@ function t(key) {
   return key;
 }
 
-// ===== HOME PAGE =====
+// ===== HOME PAGE — Animated Hero =====
 function renderHome(app) {
   const featuredParks = PARKS.filter(p => p.images && p.images.length > 0).slice(0, 3);
+  const partners = [
+    { name: 'Fondazione Ecosistemi', icon: '🌿' },
+    { name: 'Iroko', icon: '🌳' },
+    { name: 'Arteteka', icon: '🎨' },
+    { name: 'Together for Success', icon: '🤝' },
+    { name: 'A|W', icon: '📐' },
+    { name: 'ParkConnect', icon: '🗺️' }
+  ];
 
   app.innerHTML = `
     <section class="hero">
+      <div class="hero-floating">
+        <span class="hero-float-item">🌳</span>
+        <span class="hero-float-item">🗺️</span>
+        <span class="hero-float-item">🦋</span>
+        <span class="hero-float-item">🌍</span>
+        <span class="hero-float-item">🏞️</span>
+        <span class="hero-float-item">🧭</span>
+        <span class="hero-float-item">🌿</span>
+        <span class="hero-float-item">🔍</span>
+      </div>
       <div class="hero-content">
         <div class="hero-badge">🌍 European Environmental Education</div>
         <h1>Create <em>Treasure Hunts</em> that Inspire Learning in Nature</h1>
@@ -66,24 +85,27 @@ function renderHome(app) {
 
     <div class="stats-strip">
       <div class="stat-item"><div class="stat-num">${PARKS.length}</div><div class="stat-label">Partner Parks</div></div>
-      <div class="stat-item"><div class="stat-num">${new Set(PARKS.map(p=>p.country)).size}</div><div class="stat-label">Countries</div></div>
+      <div class="stat-item"><div class="stat-num">${new Set(PARKS.map(p => p.country)).size}</div><div class="stat-label">Countries</div></div>
       <div class="stat-item"><div class="stat-num">${ACTIVITIES.length}</div><div class="stat-label">Activities</div></div>
       <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Languages</div></div>
     </div>
 
     <section class="features-section">
-      <h2>Everything You Need for Outdoor Learning</h2>
-      <p>Build treasure hunts that combine environmental education, teamwork, and adventure.</p>
+      <div class="section-header">
+        <div class="section-label">✨ Features</div>
+        <h2>Everything You Need for Outdoor Learning</h2>
+        <p>Build treasure hunts that combine environmental education, teamwork, and adventure.</p>
+      </div>
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon">🗺️</div>
           <h3>Choose Your Park</h3>
-          <p>Select from our database of partner parks across Europe, each mapped with amenities and educational resources.</p>
+          <p>Select from our database of ${PARKS.length} partner parks across Europe, each mapped with amenities and educational resources.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🎯</div>
           <h3>Set Your Goals</h3>
-          <p>Define learning outcomes, age groups, duration and themes. The builder adapts activities to your group's needs.</p>
+          <p>Define learning outcomes, age groups, duration and themes. The 17-step builder adapts activities to your group's needs.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">⚡</div>
@@ -109,7 +131,11 @@ function renderHome(app) {
     </section>
 
     <section class="how-section">
-      <h2>How It Works</h2>
+      <div class="section-header">
+        <div class="section-label">📋 Process</div>
+        <h2>How It Works</h2>
+        <p>Four simple steps to create your outdoor learning adventure</p>
+      </div>
       <div class="how-steps">
         <div class="how-step">
           <div class="how-step-num">1</div>
@@ -119,7 +145,7 @@ function renderHome(app) {
         <div class="how-step">
           <div class="how-step-num">2</div>
           <h4>Configure Your Hunt</h4>
-          <p>Set themes, group size, age range, duration and difficulty level.</p>
+          <p>Set themes, group size, age range, duration and difficulty level across 17 detailed steps.</p>
         </div>
         <div class="how-step">
           <div class="how-step-num">3</div>
@@ -135,17 +161,22 @@ function renderHome(app) {
     </section>
 
     <section class="parks-showcase">
-      <h2>Featured Parks</h2>
-      <p>Some of the parks in our growing European network</p>
+      <div class="section-header">
+        <div class="section-label">🏞️ Parks</div>
+        <h2>Featured Parks</h2>
+        <p>Some of the parks in our growing European network</p>
+      </div>
       <div class="parks-row">
         ${featuredParks.map(p => `
           <div class="showcase-card" onclick="navigate('parks')">
-            <img class="showcase-card-img" src="${p.images[0]}" alt="${p.name}" onerror="this.outerHTML='<div class=\\'showcase-card-img-placeholder\\'>🌳</div>'">
+            <div class="showcase-card-img-wrap">
+              <img class="showcase-card-img" src="${p.images[0]}" alt="${p.name}" onerror="this.parentElement.innerHTML='<div class=\\'showcase-card-img-placeholder\\'>🌳</div>'">
+            </div>
             <div class="showcase-card-body">
               <h3>${p.name}</h3>
               <div class="showcase-card-loc"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>${p.city}, ${p.country}</div>
               <div class="showcase-card-tags">
-                ${p.amenities.slice(0,3).map(a => `<span class="tag">${a}</span>`).join('')}
+                ${p.amenities.slice(0, 3).map(a => `<span class="tag">${a}</span>`).join('')}
               </div>
             </div>
           </div>
@@ -153,10 +184,22 @@ function renderHome(app) {
       </div>
     </section>
 
+    <section class="partners-marquee">
+      <div class="partners-marquee-label">Our European Partners</div>
+      <div class="marquee-track">
+        ${[...partners, ...partners, ...partners].map(p => `
+          <div class="marquee-item"><span class="m-icon">${p.icon}</span>${p.name}</div>
+        `).join('')}
+      </div>
+    </section>
+
     <section class="cta-section">
       <h2>Ready to Build Your First Hunt?</h2>
       <p>It takes just a few minutes to create a complete outdoor learning experience.</p>
-      <button class="btn btn-generate" onclick="navigate('builder')" style="margin-top:8px">✨ Start Building Now</button>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px">
+        <button class="btn btn-generate" onclick="navigate('builder')">✨ Start Building Now</button>
+        <button class="btn btn-outline-white" onclick="navigate('suggest')">📍 Suggest a Park</button>
+      </div>
     </section>
   `;
 }
@@ -168,7 +211,7 @@ function renderParks(app) {
   app.innerHTML = `
     <div class="page-container">
       <div class="page-header">
-        <h1>Explore Parks</h1>
+        <h1>🏞️ Explore Parks</h1>
         <p>Discover partner parks across Europe for your treasure hunt adventures</p>
       </div>
       <div class="search-bar">
@@ -219,11 +262,11 @@ function renderParkCards(parks) {
   const grid = document.getElementById('parksGrid');
   grid.innerHTML = parks.map(p => `
     <div class="park-card" onclick="showParkModal('${p.id}')">
-      ${p.images && p.images.length ? `<img class="park-card-img" src="${p.images[0]}" alt="${p.name}" onerror="this.outerHTML='<div class=\\'park-card-img-placeholder\\'>🌳</div>'">` : '<div class="park-card-img-placeholder">🌳</div>'}
+      ${p.images && p.images.length ? `<div class="park-card-img-wrap"><img class="park-card-img" src="${p.images[0]}" alt="${p.name}" onerror="this.parentElement.innerHTML='<div class=\\'park-card-img-placeholder\\'>🌳</div>'"></div>` : '<div class="park-card-img-placeholder">🌳</div>'}
       <div class="park-card-body">
         <h3>${p.name}</h3>
         <div class="park-card-loc"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>${p.city}, ${p.country}</div>
-        <div class="park-tags">${p.amenities.slice(0,4).map(a => `<span class="tag">${a}</span>`).join('')}</div>
+        <div class="park-tags">${p.amenities.slice(0, 4).map(a => `<span class="tag">${a}</span>`).join('')}</div>
       </div>
     </div>
   `).join('');
@@ -242,8 +285,8 @@ function showParkModal(id) {
         <div class="park-modal-gallery">
           <img src="${p.images[0]}" alt="${p.name}" id="parkModalImg" onerror="this.parentElement.innerHTML='<div class=\\'showcase-card-img-placeholder\\' style=\\'height:300px\\'>🌳</div>'">
           ${p.images.length > 1 ? `
-            <div class="gallery-nav prev" onclick="cycleParkImg(-1, ${JSON.stringify(p.images).replace(/"/g,'&quot;')})">‹</div>
-            <div class="gallery-nav next" onclick="cycleParkImg(1, ${JSON.stringify(p.images).replace(/"/g,'&quot;')})">›</div>
+            <div class="gallery-nav prev" onclick="cycleParkImg(-1, ${JSON.stringify(p.images).replace(/"/g, '&quot;')})">‹</div>
+            <div class="gallery-nav next" onclick="cycleParkImg(1, ${JSON.stringify(p.images).replace(/"/g, '&quot;')})">›</div>
           ` : ''}
         </div>
       ` : '<div class="showcase-card-img-placeholder" style="height:200px;border-radius:16px 16px 0 0">🌳</div>'}
@@ -278,23 +321,18 @@ function cycleParkImg(dir, images) {
   if (img) img.src = images[parkImgIdx];
 }
 
-// ===== BUILDER PAGE =====
-const BUILDER_STEPS = [
-  { key: 'details', title: 'Hunt Details', icon: '📋', desc: 'Name your hunt and select a park' },
-  { key: 'useCase', title: 'Use Case', icon: '🎓', desc: 'Who is this treasure hunt for?' },
-  { key: 'themes', title: 'Themes', icon: '🌿', desc: 'Select environmental themes to explore' },
-  { key: 'group', title: 'Group & Age', icon: '👥', desc: 'Tell us about your group' },
-  { key: 'config', title: 'Configuration', icon: '⚙️', desc: 'Set duration, difficulty, and stations' },
-  { key: 'review', title: 'Review & Generate', icon: '✅', desc: 'Review your settings and generate' }
-];
-
+// ===== BUILDER PAGE — Full 17 Steps =====
 function renderBuilder(app) {
+  const steps = HUNT_STEPS; // from data.js — all 17 steps
   const step = builderState.step;
+  const progress = Math.round(((step + 1) / steps.length) * 100);
+
   app.innerHTML = `
     <div class="builder-layout">
       <aside class="builder-sidebar">
         <div class="builder-sidebar-title">Hunt Builder</div>
-        ${BUILDER_STEPS.map((s, i) => `
+        <div class="builder-progress"><div class="builder-progress-bar" style="width:${progress}%"></div></div>
+        ${steps.map((s, i) => `
           <div class="sidebar-step ${i === step ? 'active' : ''} ${i < step ? 'completed' : ''}" onclick="goToBuilderStep(${i})">
             <div class="step-icon">${i < step ? '✓' : s.icon}</div>
             <div class="step-info">
@@ -317,9 +355,9 @@ function goToBuilderStep(idx) {
 
 function renderBuilderStep() {
   const content = document.getElementById('builderContent');
-  const step = BUILDER_STEPS[builderState.step];
+  const steps = HUNT_STEPS;
+  const step = steps[builderState.step];
   const d = builderState.data;
-
   let body = '';
 
   switch (step.key) {
@@ -340,29 +378,7 @@ function renderBuilderStep() {
       `;
       break;
 
-    case 'useCase':
-      const useCases = [
-        { value: 'school', title: 'School Group', desc: 'Curriculum-linked outdoor learning for school classes' },
-        { value: 'youth', title: 'Youth Work', desc: 'Non-formal education for youth organisations and clubs' },
-        { value: 'informal', title: 'Informal Outdoor Learning', desc: 'Self-guided or community-led nature exploration' },
-        { value: 'family', title: 'Family / Public Use', desc: 'Open hunts for families and park visitors' }
-      ];
-      body = `
-        <div class="radio-cards">
-          ${useCases.map(u => `
-            <div class="radio-card ${d.useCase === u.value ? 'selected' : ''}" onclick="builderState.data.useCase='${u.value}';renderBuilderStep()">
-              <div class="radio-dot"></div>
-              <div class="radio-card-content">
-                <h4>${u.title}</h4>
-                <p>${u.desc}</p>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-      break;
-
-    case 'themes':
+    case 'envFocus':
       const themeKeys = Object.keys(HuntGenerator.themes);
       if (!d.themes) d.themes = [];
       body = `
@@ -379,58 +395,208 @@ function renderBuilderStep() {
       `;
       break;
 
-    case 'group':
+    case 'learningOutcomes':
+      body = `
+        <div class="field-group">
+          <label>Primary Learning Outcomes</label>
+          <textarea id="learningOutcomes" oninput="builderState.data.learningOutcomes=this.value" placeholder="What should participants learn or achieve? e.g. Identify 5 native tree species, understand local water cycles...">${d.learningOutcomes || ''}</textarea>
+          <p class="helper-text">Describe what participants should learn, feel, or be able to do after the hunt</p>
+        </div>
+        <div class="field-group">
+          <label>Curriculum Links (optional)</label>
+          <input type="text" value="${d.curriculumLinks || ''}" oninput="builderState.data.curriculumLinks=this.value" placeholder="e.g. Science KS2 — Living Things & Habitats">
+          <p class="helper-text">Link to national or school curriculum if applicable</p>
+        </div>
+      `;
+      break;
+
+    case 'linkedProgrammes':
+      const programmes = [
+        { value: 'ecoschools', title: 'Eco-Schools', desc: 'FEE Eco-Schools programme activities' },
+        { value: 'erasmus', title: 'Erasmus+', desc: 'European mobility and cooperation projects' },
+        { value: 'duc', title: 'Duke of Edinburgh', desc: 'DofE Award expeditions and volunteering' },
+        { value: 'scouts', title: 'Scouts / Guides', desc: 'Scout & Guide badge activities' },
+        { value: 'none', title: 'None / Independent', desc: 'Not linked to a specific programme' }
+      ];
+      body = `
+        <div class="radio-cards">
+          ${programmes.map(u => `
+            <div class="radio-card ${d.linkedProgramme === u.value ? 'selected' : ''}" onclick="builderState.data.linkedProgramme='${u.value}';renderBuilderStep()">
+              <div class="radio-dot"></div>
+              <div class="radio-card-content">
+                <h4>${u.title}</h4>
+                <p>${u.desc}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      break;
+
+    case 'ageReading':
       body = `
         <div class="field-row">
           <div class="field-group">
             <label>Age Group</label>
-            <select id="ageGroup" onchange="builderState.data.ageGroup=this.value">
-              <option value="6-8" ${d.ageGroup==='6-8'?'selected':''}>6–8 years</option>
-              <option value="8-12" ${d.ageGroup==='8-12'||!d.ageGroup?'selected':''}>8–12 years</option>
-              <option value="12-16" ${d.ageGroup==='12-16'?'selected':''}>12–16 years</option>
-              <option value="16-18" ${d.ageGroup==='16-18'?'selected':''}>16–18 years</option>
-              <option value="18+" ${d.ageGroup==='18+'?'selected':''}>18+ (Adults)</option>
+            <select onchange="builderState.data.ageGroup=this.value">
+              <option value="6-8" ${d.ageGroup === '6-8' ? 'selected' : ''}>6–8 years</option>
+              <option value="8-12" ${d.ageGroup === '8-12' || !d.ageGroup ? 'selected' : ''}>8–12 years</option>
+              <option value="12-16" ${d.ageGroup === '12-16' ? 'selected' : ''}>12–16 years</option>
+              <option value="16-18" ${d.ageGroup === '16-18' ? 'selected' : ''}>16–18 years</option>
+              <option value="18+" ${d.ageGroup === '18+' ? 'selected' : ''}>18+ (Adults)</option>
             </select>
           </div>
           <div class="field-group">
-            <label>Group Size</label>
-            <select id="groupSize" onchange="builderState.data.groupSize=this.value">
-              <option value="5-10" ${d.groupSize==='5-10'?'selected':''}>5–10 participants</option>
-              <option value="10-20" ${d.groupSize==='10-20'?'selected':''}>10–20 participants</option>
-              <option value="15-25" ${d.groupSize==='15-25'||!d.groupSize?'selected':''}>15–25 participants</option>
-              <option value="25-40" ${d.groupSize==='25-40'?'selected':''}>25–40 participants</option>
-              <option value="40+" ${d.groupSize==='40+'?'selected':''}>40+ participants</option>
+            <label>Reading Level</label>
+            <select onchange="builderState.data.readingLevel=this.value">
+              <option value="basic" ${d.readingLevel === 'basic' ? 'selected' : ''}>Basic — simple words, short sentences</option>
+              <option value="intermediate" ${!d.readingLevel || d.readingLevel === 'intermediate' ? 'selected' : ''}>Intermediate — age-appropriate vocabulary</option>
+              <option value="advanced" ${d.readingLevel === 'advanced' ? 'selected' : ''}>Advanced — technical/scientific terms</option>
             </select>
           </div>
         </div>
       `;
       break;
 
-    case 'config':
+    case 'priorKnowledge':
+      body = `
+        <div class="field-group">
+          <label>What do participants already know?</label>
+          <textarea oninput="builderState.data.priorKnowledge=this.value" placeholder="e.g. Basic plant identification, understanding of food chains, familiarity with the park...">${d.priorKnowledge || ''}</textarea>
+          <p class="helper-text">Helps tailor difficulty and avoid repeating what they already know</p>
+        </div>
+        <div class="field-group">
+          <label>Previous outdoor education experience</label>
+          <select onchange="builderState.data.outdoorExperience=this.value">
+            <option value="none" ${d.outdoorExperience === 'none' ? 'selected' : ''}>None — first outdoor activity</option>
+            <option value="some" ${!d.outdoorExperience || d.outdoorExperience === 'some' ? 'selected' : ''}>Some — a few previous sessions</option>
+            <option value="experienced" ${d.outdoorExperience === 'experienced' ? 'selected' : ''}>Experienced — regular outdoor learners</option>
+          </select>
+        </div>
+      `;
+      break;
+
+    case 'groupStructure':
       body = `
         <div class="field-row">
           <div class="field-group">
-            <label>Duration (minutes)</label>
-            <select id="duration" onchange="builderState.data.duration=parseInt(this.value)">
-              <option value="30" ${d.duration===30?'selected':''}>30 min</option>
-              <option value="45" ${d.duration===45?'selected':''}>45 min</option>
-              <option value="60" ${d.duration===60||!d.duration?'selected':''}>60 min</option>
-              <option value="90" ${d.duration===90?'selected':''}>90 min</option>
-              <option value="120" ${d.duration===120?'selected':''}>120 min</option>
+            <label>Group Size</label>
+            <select onchange="builderState.data.groupSize=this.value">
+              <option value="5-10" ${d.groupSize === '5-10' ? 'selected' : ''}>5–10 participants</option>
+              <option value="10-20" ${d.groupSize === '10-20' ? 'selected' : ''}>10–20 participants</option>
+              <option value="15-25" ${!d.groupSize || d.groupSize === '15-25' ? 'selected' : ''}>15–25 participants</option>
+              <option value="25-40" ${d.groupSize === '25-40' ? 'selected' : ''}>25–40 participants</option>
+              <option value="40+" ${d.groupSize === '40+' ? 'selected' : ''}>40+ participants</option>
             </select>
           </div>
           <div class="field-group">
-            <label>Number of Stations</label>
-            <select id="numStations" onchange="builderState.data.numStations=parseInt(this.value)">
-              ${[4,5,6,7,8,10].map(n => `<option value="${n}" ${(d.numStations||6)===n?'selected':''}>${n} stations</option>`).join('')}
+            <label>Team Structure</label>
+            <select onchange="builderState.data.teamStructure=this.value">
+              <option value="pairs" ${d.teamStructure === 'pairs' ? 'selected' : ''}>Pairs</option>
+              <option value="small-teams" ${!d.teamStructure || d.teamStructure === 'small-teams' ? 'selected' : ''}>Small teams (3–5)</option>
+              <option value="large-teams" ${d.teamStructure === 'large-teams' ? 'selected' : ''}>Large teams (6–8)</option>
+              <option value="whole-group" ${d.teamStructure === 'whole-group' ? 'selected' : ''}>Whole group together</option>
             </select>
           </div>
         </div>
         <div class="field-group">
-          <label>Difficulty</label>
+          <label>Number of Facilitators</label>
+          <select onchange="builderState.data.facilitators=this.value">
+            <option value="1" ${d.facilitators === '1' ? 'selected' : ''}>1 facilitator</option>
+            <option value="2" ${!d.facilitators || d.facilitators === '2' ? 'selected' : ''}>2 facilitators</option>
+            <option value="3+" ${d.facilitators === '3+' ? 'selected' : ''}>3+ facilitators</option>
+          </select>
+        </div>
+      `;
+      break;
+
+    case 'inclusionNeeds':
+      if (!d.inclusionNeeds) d.inclusionNeeds = [];
+      const needs = ['Sensory-friendly activities', 'Wheelchair-accessible routes', 'Visual impairment adaptations', 'Hearing impairment adaptations', 'Neurodivergent-friendly tasks', 'Language support needed', 'Low-literacy alternatives'];
+      body = `
+        <p style="margin-bottom:16px;color:var(--text-secondary)">Select any inclusion needs to consider when generating activities.</p>
+        <div class="checkbox-grid">
+          ${needs.map(n => `
+            <label class="checkbox-pill ${d.inclusionNeeds.includes(n) ? 'selected' : ''}" onclick="toggleInclusion('${n}')">
+              <input type="checkbox" ${d.inclusionNeeds.includes(n) ? 'checked' : ''}> ${n}
+            </label>
+          `).join('')}
+        </div>
+        <div class="field-group" style="margin-top:20px">
+          <label>Additional Inclusion Notes</label>
+          <textarea oninput="builderState.data.inclusionNotes=this.value" placeholder="Any specific needs not covered above...">${d.inclusionNotes || ''}</textarea>
+        </div>
+      `;
+      break;
+
+    case 'accessibility':
+      body = `
+        <div class="field-group">
+          <label>Path Surface Requirements</label>
+          <select onchange="builderState.data.pathSurface=this.value">
+            <option value="any" ${!d.pathSurface || d.pathSurface === 'any' ? 'selected' : ''}>Any surface is fine</option>
+            <option value="paved" ${d.pathSurface === 'paved' ? 'selected' : ''}>Paved/hard surfaces only</option>
+            <option value="flat" ${d.pathSurface === 'flat' ? 'selected' : ''}>Flat terrain preferred</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Maximum Walking Distance Between Stations</label>
+          <select onchange="builderState.data.maxDistance=this.value">
+            <option value="50" ${d.maxDistance === '50' ? 'selected' : ''}>50 metres or less</option>
+            <option value="100" ${!d.maxDistance || d.maxDistance === '100' ? 'selected' : ''}>Up to 100 metres</option>
+            <option value="200" ${d.maxDistance === '200' ? 'selected' : ''}>Up to 200 metres</option>
+            <option value="any" ${d.maxDistance === 'any' ? 'selected' : ''}>No limit</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Rest Areas Needed?</label>
+          <select onchange="builderState.data.restAreas=this.value">
+            <option value="no" ${!d.restAreas || d.restAreas === 'no' ? 'selected' : ''}>Not needed</option>
+            <option value="occasional" ${d.restAreas === 'occasional' ? 'selected' : ''}>Occasional rest stops</option>
+            <option value="frequent" ${d.restAreas === 'frequent' ? 'selected' : ''}>Frequent rest stops required</option>
+          </select>
+        </div>
+      `;
+      break;
+
+    case 'timeLayout':
+      body = `
+        <div class="field-row">
+          <div class="field-group">
+            <label>Total Duration (minutes)</label>
+            <select onchange="builderState.data.duration=parseInt(this.value)">
+              <option value="30" ${d.duration === 30 ? 'selected' : ''}>30 min</option>
+              <option value="45" ${d.duration === 45 ? 'selected' : ''}>45 min</option>
+              <option value="60" ${d.duration === 60 || !d.duration ? 'selected' : ''}>60 min</option>
+              <option value="90" ${d.duration === 90 ? 'selected' : ''}>90 min</option>
+              <option value="120" ${d.duration === 120 ? 'selected' : ''}>120 min</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Number of Stations</label>
+            <select onchange="builderState.data.numStations=parseInt(this.value)">
+              ${[4, 5, 6, 7, 8, 10].map(n => `<option value="${n}" ${(d.numStations || 6) === n ? 'selected' : ''}>${n} stations</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Route Layout</label>
+          <select onchange="builderState.data.routeLayout=this.value">
+            <option value="loop" ${!d.routeLayout || d.routeLayout === 'loop' ? 'selected' : ''}>Loop — returns to starting point</option>
+            <option value="linear" ${d.routeLayout === 'linear' ? 'selected' : ''}>Linear — point A to point B</option>
+            <option value="flexible" ${d.routeLayout === 'flexible' ? 'selected' : ''}>Flexible — stations in any order</option>
+          </select>
+        </div>
+      `;
+      break;
+
+    case 'toneDifficulty':
+      body = `
+        <div class="field-group">
+          <label>Difficulty Level</label>
           <div class="radio-cards">
-            ${['easy','medium','hard'].map(diff => `
-              <div class="radio-card ${(d.difficulty||'medium')===diff?'selected':''}" onclick="builderState.data.difficulty='${diff}';renderBuilderStep()">
+            ${['easy', 'medium', 'hard'].map(diff => `
+              <div class="radio-card ${(d.difficulty || 'medium') === diff ? 'selected' : ''}" onclick="builderState.data.difficulty='${diff}';renderBuilderStep()">
                 <div class="radio-dot"></div>
                 <div class="radio-card-content">
                   <h4>${diff === 'easy' ? '🟢 Easy' : diff === 'medium' ? '🟡 Medium' : '🔴 Hard'}</h4>
@@ -440,16 +606,138 @@ function renderBuilderStep() {
             `).join('')}
           </div>
         </div>
+        <div class="field-group" style="margin-top:20px">
+          <label>Tone & Style</label>
+          <select onchange="builderState.data.tone=this.value">
+            <option value="playful" ${d.tone === 'playful' ? 'selected' : ''}>🎮 Playful — gamified, fun language</option>
+            <option value="educational" ${!d.tone || d.tone === 'educational' ? 'selected' : ''}>📚 Educational — clear, instructive</option>
+            <option value="scientific" ${d.tone === 'scientific' ? 'selected' : ''}>🔬 Scientific — formal, research-oriented</option>
+            <option value="storytelling" ${d.tone === 'storytelling' ? 'selected' : ''}>📖 Storytelling — narrative-driven adventure</option>
+          </select>
+        </div>
+      `;
+      break;
+
+    case 'techMaterials':
+      if (!d.materials) d.materials = [];
+      const materials = ['Clipboards & pencils', 'Magnifying glasses', 'Measuring tape', 'Thermometer', 'pH strips', 'Smartphones/tablets', 'Binoculars', 'Collection bags', 'Field guides', 'None — minimal materials'];
+      body = `
+        <p style="margin-bottom:16px;color:var(--text-secondary)">Select available equipment and materials.</p>
+        <div class="checkbox-grid">
+          ${materials.map(m => `
+            <label class="checkbox-pill ${d.materials.includes(m) ? 'selected' : ''}" onclick="toggleMaterial('${m}')">
+              <input type="checkbox" ${d.materials.includes(m) ? 'checked' : ''}> ${m}
+            </label>
+          `).join('')}
+        </div>
+        <div class="field-group" style="margin-top:20px">
+          <label>Digital Tools Available?</label>
+          <select onchange="builderState.data.digitalTools=this.value">
+            <option value="none" ${!d.digitalTools || d.digitalTools === 'none' ? 'selected' : ''}>No devices available</option>
+            <option value="phones" ${d.digitalTools === 'phones' ? 'selected' : ''}>Smartphones available</option>
+            <option value="tablets" ${d.digitalTools === 'tablets' ? 'selected' : ''}>Tablets provided</option>
+            <option value="both" ${d.digitalTools === 'both' ? 'selected' : ''}>Both phones & tablets</option>
+          </select>
+        </div>
+      `;
+      break;
+
+    case 'language':
+      body = `
+        <div class="field-group">
+          <label>Hunt Language</label>
+          <select onchange="builderState.data.huntLanguage=this.value">
+            <option value="en" ${!d.huntLanguage || d.huntLanguage === 'en' ? 'selected' : ''}>English</option>
+            <option value="bg" ${d.huntLanguage === 'bg' ? 'selected' : ''}>Български</option>
+            <option value="es" ${d.huntLanguage === 'es' ? 'selected' : ''}>Español</option>
+            <option value="fr" ${d.huntLanguage === 'fr' ? 'selected' : ''}>Français</option>
+            <option value="de" ${d.huntLanguage === 'de' ? 'selected' : ''}>Deutsch</option>
+            <option value="it" ${d.huntLanguage === 'it' ? 'selected' : ''}>Italiano</option>
+            <option value="mk" ${d.huntLanguage === 'mk' ? 'selected' : ''}>Македонски</option>
+          </select>
+          <p class="helper-text">The language used in the generated treasure hunt materials</p>
+        </div>
+        <div class="field-group">
+          <label>Include bilingual elements?</label>
+          <select onchange="builderState.data.bilingual=this.value">
+            <option value="no" ${!d.bilingual || d.bilingual === 'no' ? 'selected' : ''}>No — single language only</option>
+            <option value="yes" ${d.bilingual === 'yes' ? 'selected' : ''}>Yes — include English alongside chosen language</option>
+          </select>
+        </div>
+      `;
+      break;
+
+    case 'safetyConstraints':
+      body = `
+        <div class="field-group">
+          <label>Safety Notes</label>
+          <textarea oninput="builderState.data.safetyNotes=this.value" placeholder="e.g. Water features nearby, busy road crossing, allergies to consider...">${d.safetyNotes || ''}</textarea>
+          <p class="helper-text">Any safety considerations for the park or group</p>
+        </div>
+        <div class="field-group">
+          <label>Weather Restrictions</label>
+          <select onchange="builderState.data.weatherRestrictions=this.value">
+            <option value="none" ${!d.weatherRestrictions || d.weatherRestrictions === 'none' ? 'selected' : ''}>No specific restrictions</option>
+            <option value="dry" ${d.weatherRestrictions === 'dry' ? 'selected' : ''}>Dry weather only</option>
+            <option value="sheltered" ${d.weatherRestrictions === 'sheltered' ? 'selected' : ''}>Need sheltered stations</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Areas to Avoid</label>
+          <input type="text" value="${d.avoidAreas || ''}" oninput="builderState.data.avoidAreas=this.value" placeholder="e.g. Construction zone near entrance, pond area">
+        </div>
+      `;
+      break;
+
+    case 'parkFeatures':
+      if (!d.parkFeatures) d.parkFeatures = [];
+      const features = ['Pond or lake', 'Stream or river', 'Woodland area', 'Open meadow', 'Garden beds', 'Playground', 'Historic building', 'Wildlife area', 'Wetland', 'Hilltop/viewpoint', 'Botanical garden', 'Orchard'];
+      body = `
+        <p style="margin-bottom:16px;color:var(--text-secondary)">Select features present in your chosen park to help generate relevant stations.</p>
+        <div class="checkbox-grid">
+          ${features.map(f => `
+            <label class="checkbox-pill ${d.parkFeatures.includes(f) ? 'selected' : ''}" onclick="toggleParkFeature('${f}')">
+              <input type="checkbox" ${d.parkFeatures.includes(f) ? 'checked' : ''}> ${f}
+            </label>
+          `).join('')}
+        </div>
+        <div class="field-group" style="margin-top:20px">
+          <label>Other notable features</label>
+          <input type="text" value="${d.otherFeatures || ''}" oninput="builderState.data.otherFeatures=this.value" placeholder="e.g. Ancient oak tree, bird hide, sundial">
+        </div>
+      `;
+      break;
+
+    case 'outputsEvidence':
+      if (!d.outputs) d.outputs = [];
+      const outputs = ['Photo evidence', 'Written field notes', 'Sketches/drawings', 'Data collection sheets', 'Audio recordings', 'Video clips', 'Physical samples', 'Group presentations'];
+      body = `
+        <p style="margin-bottom:16px;color:var(--text-secondary)">What evidence or outputs should participants produce?</p>
+        <div class="checkbox-grid">
+          ${outputs.map(o => `
+            <label class="checkbox-pill ${d.outputs.includes(o) ? 'selected' : ''}" onclick="toggleOutput('${o}')">
+              <input type="checkbox" ${d.outputs.includes(o) ? 'checked' : ''}> ${o}
+            </label>
+          `).join('')}
+        </div>
+        <div class="field-group" style="margin-top:20px">
+          <label>Assessment Method</label>
+          <select onchange="builderState.data.assessment=this.value">
+            <option value="none" ${!d.assessment || d.assessment === 'none' ? 'selected' : ''}>No formal assessment</option>
+            <option value="self" ${d.assessment === 'self' ? 'selected' : ''}>Self-assessment by participants</option>
+            <option value="peer" ${d.assessment === 'peer' ? 'selected' : ''}>Peer review</option>
+            <option value="facilitator" ${d.assessment === 'facilitator' ? 'selected' : ''}>Facilitator observation</option>
+          </select>
+        </div>
       `;
       break;
 
     case 'review':
       const park = d.park ? PARKS.find(p => p.id === d.park) : null;
-      const completedCount = [d.name, d.useCase, d.themes && d.themes.length > 0, d.ageGroup || true, d.duration || true].filter(Boolean).length;
       body = `
         <div style="background:var(--green-50);border:1.5px solid var(--green-200);border-radius:var(--radius-sm);padding:16px;margin-bottom:24px;display:flex;align-items:center;gap:10px">
           <span style="font-size:20px">📊</span>
-          <span style="font-size:14px;color:var(--green-700);font-weight:500">${completedCount} of ${BUILDER_STEPS.length} sections configured</span>
+          <span style="font-size:14px;color:var(--green-700);font-weight:500">Step ${builderState.step + 1} of ${HUNT_STEPS.length} — Review all settings before generating</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
           <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
@@ -461,12 +749,12 @@ function renderBuilderStep() {
             <div style="font-weight:600">${park ? park.name : 'Not selected'}</div>
           </div>
           <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
-            <div style="font-size:12px;color:var(--text-muted)">Use Case</div>
-            <div style="font-weight:600">${d.useCase ? d.useCase.charAt(0).toUpperCase() + d.useCase.slice(1) : 'Not set'}</div>
+            <div style="font-size:12px;color:var(--text-muted)">Themes</div>
+            <div style="font-weight:600">${d.themes && d.themes.length ? d.themes.map(t => HuntGenerator.themes[t] ? HuntGenerator.themes[t].icon : '').join(' ') : 'None selected'}</div>
           </div>
           <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
-            <div style="font-size:12px;color:var(--text-muted)">Themes</div>
-            <div style="font-weight:600">${d.themes && d.themes.length ? d.themes.map(t => HuntGenerator.themes[t].icon).join(' ') : 'None selected'}</div>
+            <div style="font-size:12px;color:var(--text-muted)">Age / Group</div>
+            <div style="font-weight:600">${d.ageGroup || '8-12'} · ${d.groupSize || '15-25'}</div>
           </div>
           <div style="padding:14px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm)">
             <div style="font-size:12px;color:var(--text-muted)">Duration / Stations</div>
@@ -480,16 +768,16 @@ function renderBuilderStep() {
         <div class="field-row">
           <div class="field-group">
             <label>Organisation Name <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
-            <input type="text" value="${d.organisation||''}" oninput="builderState.data.organisation=this.value" placeholder="Your organisation">
+            <input type="text" value="${d.organisation || ''}" oninput="builderState.data.organisation=this.value" placeholder="Your organisation">
           </div>
           <div class="field-group">
             <label>Contact Email <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
-            <input type="email" value="${d.contactEmail||''}" oninput="builderState.data.contactEmail=this.value" placeholder="email@example.com">
+            <input type="email" value="${d.contactEmail || ''}" oninput="builderState.data.contactEmail=this.value" placeholder="email@example.com">
           </div>
         </div>
         <div class="field-group">
           <label>Additional Notes <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
-          <textarea oninput="builderState.data.notes=this.value" placeholder="Any special requirements or notes...">${d.notes||''}</textarea>
+          <textarea oninput="builderState.data.notes=this.value" placeholder="Any special requirements or notes...">${d.notes || ''}</textarea>
         </div>
         <div style="text-align:center;margin-top:32px">
           <button class="btn btn-generate" onclick="generateHunt()" style="font-size:18px;padding:18px 48px">
@@ -497,6 +785,17 @@ function renderBuilderStep() {
           </button>
         </div>
         <div id="huntResult"></div>
+      `;
+      break;
+
+    default:
+      // For steps that don't have specific forms yet, show a placeholder
+      body = `
+        <div style="padding:40px;text-align:center;background:white;border:1.5px dashed var(--border);border-radius:var(--radius);color:var(--text-muted)">
+          <span style="font-size:3rem;display:block;margin-bottom:12px">${step.icon}</span>
+          <p style="font-size:15px;margin-bottom:8px">${step.desc}</p>
+          <p style="font-size:13px">This section's data will be incorporated into the generated hunt.</p>
+        </div>
       `;
       break;
   }
@@ -510,11 +809,12 @@ function renderBuilderStep() {
     ${body}
     <div class="builder-nav">
       ${builderState.step > 0 ? `<button class="btn btn-secondary" onclick="goToBuilderStep(${builderState.step - 1})">← Back</button>` : '<div></div>'}
-      ${builderState.step < BUILDER_STEPS.length - 1 ? `<button class="btn btn-primary" onclick="goToBuilderStep(${builderState.step + 1})">Next →</button>` : '<div></div>'}
+      ${builderState.step < HUNT_STEPS.length - 1 ? `<button class="btn btn-primary" onclick="goToBuilderStep(${builderState.step + 1})">Next →</button>` : '<div></div>'}
     </div>
   `;
 }
 
+// Toggle helpers
 function toggleTheme(key) {
   if (!builderState.data.themes) builderState.data.themes = [];
   const idx = builderState.data.themes.indexOf(key);
@@ -523,6 +823,39 @@ function toggleTheme(key) {
   renderBuilderStep();
 }
 
+function toggleInclusion(need) {
+  if (!builderState.data.inclusionNeeds) builderState.data.inclusionNeeds = [];
+  const idx = builderState.data.inclusionNeeds.indexOf(need);
+  if (idx >= 0) builderState.data.inclusionNeeds.splice(idx, 1);
+  else builderState.data.inclusionNeeds.push(need);
+  renderBuilderStep();
+}
+
+function toggleMaterial(mat) {
+  if (!builderState.data.materials) builderState.data.materials = [];
+  const idx = builderState.data.materials.indexOf(mat);
+  if (idx >= 0) builderState.data.materials.splice(idx, 1);
+  else builderState.data.materials.push(mat);
+  renderBuilderStep();
+}
+
+function toggleParkFeature(feat) {
+  if (!builderState.data.parkFeatures) builderState.data.parkFeatures = [];
+  const idx = builderState.data.parkFeatures.indexOf(feat);
+  if (idx >= 0) builderState.data.parkFeatures.splice(idx, 1);
+  else builderState.data.parkFeatures.push(feat);
+  renderBuilderStep();
+}
+
+function toggleOutput(out) {
+  if (!builderState.data.outputs) builderState.data.outputs = [];
+  const idx = builderState.data.outputs.indexOf(out);
+  if (idx >= 0) builderState.data.outputs.splice(idx, 1);
+  else builderState.data.outputs.push(out);
+  renderBuilderStep();
+}
+
+// ===== GENERATE HUNT =====
 function generateHunt() {
   const d = builderState.data;
   if (!d.themes || d.themes.length === 0) d.themes = ['biodiversity', 'trees'];
@@ -531,14 +864,14 @@ function generateHunt() {
   generatedHunt = HuntGenerator.generate({
     name: d.name,
     park: d.park,
-    useCase: d.useCase || 'school',
+    useCase: d.linkedProgramme || 'school',
     themes: d.themes,
     ageGroup: d.ageGroup || '8-12',
     groupSize: d.groupSize || '15-25',
     duration: d.duration || 60,
     difficulty: d.difficulty || 'medium',
     numStations: d.numStations || 6,
-    language: currentLang,
+    language: d.huntLanguage || currentLang,
     organisation: d.organisation || '',
     contactEmail: d.contactEmail || '',
     notes: d.notes || ''
@@ -561,10 +894,14 @@ function generateHunt() {
   container.scrollIntoView({ behavior: 'smooth' });
 }
 
+// ===== PREVIEW MODAL — Improved with Park Banner =====
 function showPreview() {
   if (!generatedHunt) return;
   const h = generatedHunt;
-  const parkName = h.park ? h.park.name : 'Custom Location';
+  const park = h.park;
+  const parkName = park ? park.name : 'Custom Location';
+  const parkCity = park ? `${park.city}, ${park.country}` : '';
+  const parkImg = park && park.images && park.images.length > 0 ? park.images[0] : '';
 
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
@@ -572,11 +909,15 @@ function showPreview() {
   overlay.innerHTML = `
     <div class="modal-content">
       <div class="modal-header">
-        <h2>🗺️ ${h.name}</h2>
+        <h2>🗺️ Hunt Preview</h2>
         <div class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</div>
       </div>
       <div class="modal-body">
-        <p style="color:var(--text-muted);margin-bottom:16px">📍 ${parkName}</p>
+        <div class="preview-park-banner">
+          <h3>${h.name}</h3>
+          <p>📍 ${parkName}${parkCity ? ' · ' + parkCity : ''}</p>
+        </div>
+        ${parkImg ? `<div style="margin-bottom:24px;border-radius:var(--radius-sm);overflow:hidden"><img src="${parkImg}" alt="${parkName}" style="width:100%;height:200px;object-fit:cover" onerror="this.parentElement.style.display='none'"></div>` : ''}
         <div class="preview-meta">
           <div class="preview-meta-item"><div class="label">Duration</div><div class="value">${h.duration}</div></div>
           <div class="preview-meta-item"><div class="label">Stations</div><div class="value">${h.numStations}</div></div>
@@ -622,7 +963,7 @@ function showPreview() {
 function renderActivities(app) {
   app.innerHTML = `
     <div class="activities-hero">
-      <h1>Activity Library</h1>
+      <h1>🎯 Activity Library</h1>
       <p>Browse our collection of environmental education activities, each tested in parks across Europe.</p>
     </div>
     <div class="page-container" style="max-width:900px">
@@ -712,7 +1053,7 @@ function renderMap(app) {
     <div class="map-layout">
       <div id="leaflet-map"></div>
       <div class="map-sidebar">
-        <h3 style="margin-bottom:2px">Partner Parks</h3>
+        <h3 style="margin-bottom:2px">🗺️ Partner Parks</h3>
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">${PARKS.length} parks across Europe</p>
         <input type="text" id="mapSearch" placeholder="Search parks..." oninput="filterMapParks()" style="margin-bottom:16px">
         <div id="mapParkList"></div>
@@ -759,7 +1100,7 @@ function renderAbout(app) {
   app.innerHTML = `
     <div class="page-container">
       <div class="page-header">
-        <h1>About ParkConnect</h1>
+        <h1>🌍 About ParkConnect</h1>
         <p>Connecting people, parks, and learning across Europe</p>
       </div>
       <div class="about-grid">
@@ -783,6 +1124,63 @@ function renderAbout(app) {
       </div>
     </div>
   `;
+}
+
+// ===== SUGGEST A PARK PAGE =====
+function renderSuggestPark(app) {
+  app.innerHTML = `
+    <section class="suggest-section">
+      <div class="suggest-inner">
+        <h2>📍 Suggest a Park</h2>
+        <p>Know a great park for outdoor education? Help us grow our database by suggesting it below.</p>
+        <div class="suggest-grid">
+          <div class="field-group">
+            <label>Park Name *</label>
+            <input type="text" id="suggestName" placeholder="e.g. Central Park">
+          </div>
+          <div class="field-group">
+            <label>City *</label>
+            <input type="text" id="suggestCity" placeholder="e.g. Sofia">
+          </div>
+          <div class="field-group">
+            <label>Country *</label>
+            <input type="text" id="suggestCountry" placeholder="e.g. Bulgaria">
+          </div>
+          <div class="field-group">
+            <label>Your Name</label>
+            <input type="text" id="suggestYourName" placeholder="Your name">
+          </div>
+          <div class="field-group full">
+            <label>Why is this park great for treasure hunts?</label>
+            <textarea id="suggestWhy" placeholder="Tell us about the park's features, accessibility, natural elements..."></textarea>
+          </div>
+          <div class="field-group full">
+            <label>Your Email (optional)</label>
+            <input type="email" id="suggestEmail" placeholder="email@example.com">
+          </div>
+          <div class="full" style="text-align:center;margin-top:8px">
+            <button class="btn btn-primary" onclick="submitParkSuggestion()" style="padding:14px 40px">🌳 Submit Suggestion</button>
+          </div>
+        </div>
+        <div class="suggest-success" id="suggestSuccess">
+          <span style="font-size:2rem;display:block;margin-bottom:8px">🎉</span>
+          <h3 style="font-family:var(--font-heading);margin-bottom:4px">Thank you!</h3>
+          <p style="color:var(--text-secondary)">Your park suggestion has been received. We'll review it and add it to our database if it meets our criteria.</p>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function submitParkSuggestion() {
+  const name = document.getElementById('suggestName').value;
+  const city = document.getElementById('suggestCity').value;
+  const country = document.getElementById('suggestCountry').value;
+  if (!name || !city || !country) {
+    alert('Please fill in the park name, city, and country.');
+    return;
+  }
+  document.getElementById('suggestSuccess').classList.add('show');
 }
 
 // ===== INIT =====

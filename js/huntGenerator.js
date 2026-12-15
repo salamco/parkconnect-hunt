@@ -257,7 +257,8 @@ h1{font-size:28px;color:#2E6047;margin-bottom:4px}
 .footer{text-align:center;margin-top:32px;padding-top:16px;border-top:2px solid #eee;font-size:11px;color:#999}
 @media print{body{padding:20px}.station{break-inside:avoid}}
 </style></head><body>
-<div class="header"><h1>${hunt.name}</h1><p class="subtitle">${parkName} · ${hunt.duration} · ${hunt.numStations} Stations</p></div>
+${hunt.park && hunt.park.images && hunt.park.images.length > 0 ? `<div style="text-align:center;margin-bottom:20px"><img src="${hunt.park.images[0]}" style="max-width:100%;height:200px;object-fit:cover;border-radius:12px" onerror="this.style.display='none'"></div>` : ''}
+<div class="header"><h1>${hunt.name}</h1><p class="subtitle">📍 ${parkName}${hunt.park ? ` · ${hunt.park.city}, ${hunt.park.country}` : ''} · ${hunt.duration} · ${hunt.numStations} Stations</p></div>
 <div class="meta">
 <div class="meta-item"><div class="meta-label">Duration</div><div class="meta-value">${hunt.duration}</div></div>
 <div class="meta-item"><div class="meta-label">Stations</div><div class="meta-value">${hunt.numStations}</div></div>
@@ -293,8 +294,10 @@ td{padding:6pt 10pt;border:1pt solid #ddd}
 .tip{color:#888;font-style:italic;font-size:9pt;margin-top:6pt}
 .footer{text-align:center;margin-top:20pt;font-size:8pt;color:#999;border-top:1pt solid #eee;padding-top:10pt}
 </style></head><body>
-<h1>${hunt.name}</h1>
-<p class="subtitle">${parkName}</p>
+<div style="background:#2E6047;color:white;text-align:center;padding:20pt 10pt;margin:-20px -20px 20px;border-radius:0">
+<h1 style="color:white;margin-bottom:4pt">${hunt.name}</h1>
+<p style="color:#c8e6d4;font-size:12pt;margin:0">📍 ${parkName}${hunt.park ? ` · ${hunt.park.city}, ${hunt.park.country}` : ''}</p>
+</div>
 <table><tr><td><strong>Duration:</strong> ${hunt.duration}</td><td><strong>Stations:</strong> ${hunt.numStations}</td><td><strong>Pace:</strong> ${hunt.pace}</td><td><strong>Tone:</strong> ${hunt.tone}</td></tr>
 <tr><td colspan="4"><strong>Themes:</strong> ${themesList}</td></tr>
 ${hunt.organisation ? `<tr><td colspan="2"><strong>Organisation:</strong> ${hunt.organisation}</td><td colspan="2"><strong>Contact:</strong> ${hunt.contactEmail}</td></tr>` : ''}
