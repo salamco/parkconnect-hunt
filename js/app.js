@@ -532,9 +532,9 @@ function renderBuilderStep() {
         <p style="margin-bottom:16px;color:var(--text-secondary)">Select any inclusion needs to consider when generating activities.</p>
         <div class="checkbox-grid">
           ${needs.map(n => `
-            <label class="checkbox-pill ${d.inclusionNeeds.includes(n) ? 'selected' : ''}" onclick="toggleInclusion('${n}')">
-              <input type="checkbox" ${d.inclusionNeeds.includes(n) ? 'checked' : ''}> ${n}
-            </label>
+            <div class="checkbox-pill ${d.inclusionNeeds.includes(n) ? 'selected' : ''}" onclick="toggleInclusion('${n}')">
+              ${n}
+            </div>
           `).join('')}
         </div>
         <div class="field-group" style="margin-top:20px">
@@ -640,9 +640,9 @@ function renderBuilderStep() {
         <p style="margin-bottom:16px;color:var(--text-secondary)">Select available equipment and materials.</p>
         <div class="checkbox-grid">
           ${materials.map(m => `
-            <label class="checkbox-pill ${d.materials.includes(m) ? 'selected' : ''}" onclick="toggleMaterial('${m}')">
-              <input type="checkbox" ${d.materials.includes(m) ? 'checked' : ''}> ${m}
-            </label>
+            <div class="checkbox-pill ${d.materials.includes(m) ? 'selected' : ''}" onclick="toggleMaterial('${m}')">
+              ${m}
+            </div>
           `).join('')}
         </div>
         <div class="field-group" style="margin-top:20px">
@@ -711,9 +711,9 @@ function renderBuilderStep() {
         <p style="margin-bottom:16px;color:var(--text-secondary)">Select features present in your chosen park to help generate relevant stations.</p>
         <div class="checkbox-grid">
           ${features.map(f => `
-            <label class="checkbox-pill ${d.parkFeatures.includes(f) ? 'selected' : ''}" onclick="toggleParkFeature('${f}')">
-              <input type="checkbox" ${d.parkFeatures.includes(f) ? 'checked' : ''}> ${f}
-            </label>
+            <div class="checkbox-pill ${d.parkFeatures.includes(f) ? 'selected' : ''}" onclick="toggleParkFeature('${f}')">
+              ${f}
+            </div>
           `).join('')}
         </div>
         <div class="field-group" style="margin-top:20px">
@@ -730,9 +730,9 @@ function renderBuilderStep() {
         <p style="margin-bottom:16px;color:var(--text-secondary)">What evidence or outputs should participants produce?</p>
         <div class="checkbox-grid">
           ${outputs.map(o => `
-            <label class="checkbox-pill ${d.outputs.includes(o) ? 'selected' : ''}" onclick="toggleOutput('${o}')">
-              <input type="checkbox" ${d.outputs.includes(o) ? 'checked' : ''}> ${o}
-            </label>
+            <div class="checkbox-pill ${d.outputs.includes(o) ? 'selected' : ''}" onclick="toggleOutput('${o}')">
+              ${o}
+            </div>
           `).join('')}
         </div>
         <div class="field-group" style="margin-top:20px">
@@ -808,7 +808,7 @@ function renderBuilderStep() {
       body = `
         <div style="padding:40px;text-align:center;background:white;border:1.5px dashed var(--border);border-radius:var(--radius);color:var(--text-muted)">
           <span style="font-size:3rem;display:block;margin-bottom:12px">${step.icon}</span>
-          <p style="font-size:15px;margin-bottom:8px">${step.desc}</p>
+          <p style="font-size:15px;margin-bottom:8px">${step.description || step.desc || ''}</p>
           <p style="font-size:13px">This section's data will be incorporated into the generated hunt.</p>
         </div>
       `;
@@ -819,7 +819,7 @@ function renderBuilderStep() {
     <div class="step-header">
       <div class="step-header-icon">${step.icon}</div>
       <h2>${step.title}</h2>
-      <p>${step.desc}</p>
+      <p>${step.description || step.desc || ''}</p>
     </div>
     ${body}
     <div class="builder-nav">
