@@ -419,7 +419,17 @@ function renderBuilderStep() {
         { value: 'none', title: 'None / Independent', desc: 'Not linked to a specific programme' }
       ];
       body = `
-        <div class="radio-cards">
+        <div class="form-section">
+          <label class="toggle-label">
+            <span>Is this activity linked to another programme or curriculum?</span>
+            <label class="switch">
+              <input type="checkbox" ${d.linkedProgrammeEnabled ? 'checked' : ''} onchange="builderState.data.linkedProgrammeEnabled=this.checked;renderBuilderStep()">
+              <span class="slider round"></span>
+            </label>
+          </label>
+        </div>
+        ${d.linkedProgrammeEnabled ? `
+        <div class="radio-cards" style="margin-top:1rem;">
           ${programmes.map(u => `
             <div class="radio-card ${d.linkedProgramme === u.value ? 'selected' : ''}" onclick="builderState.data.linkedProgramme='${u.value}';renderBuilderStep()">
               <div class="radio-dot"></div>
@@ -429,6 +439,11 @@ function renderBuilderStep() {
               </div>
             </div>
           `).join('')}
+        </div>
+        ` : ''}
+        <div class="field-group" style="margin-top:1.5rem;">
+          <label>Curriculum / classroom context</label>
+          <textarea rows="4" placeholder="Describe the curriculum link, classroom context, or how this hunt connects to your programme..." onchange="builderState.data.curriculumContext=this.value">${d.curriculumContext || ''}</textarea>
         </div>
       `;
       break;
