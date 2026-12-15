@@ -56,6 +56,7 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(74,154,110,0.12); }
 textarea { min-height: 100px; resize: vertical; }
 label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--text); }
+.field-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--text); }
 .helper-text { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 
 /* ===== Keyframe Animations ===== */

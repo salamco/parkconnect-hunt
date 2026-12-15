@@ -386,9 +386,9 @@ function renderBuilderStep() {
         <div class="checkbox-grid">
           ${themeKeys.map(key => {
             const th = HuntGenerator.themes[key];
-            return `<label class="checkbox-pill ${d.themes.includes(key) ? 'selected' : ''}" onclick="toggleTheme('${key}')">
-              <input type="checkbox" ${d.themes.includes(key) ? 'checked' : ''}> ${th.icon} ${th.label}
-            </label>`;
+            return `<div class="checkbox-pill ${d.themes.includes(key) ? 'selected' : ''}" onclick="toggleTheme('${key}')">
+              ${th.icon} ${th.label}
+            </div>`;
           }).join('')}
         </div>
         ${d.themes.length > 0 ? `<p class="helper-text" style="margin-top:12px">${d.themes.length} theme${d.themes.length > 1 ? 's' : ''} selected</p>` : ''}
@@ -398,13 +398,13 @@ function renderBuilderStep() {
     case 'learningOutcomes':
       body = `
         <div class="field-group">
-          <label>Primary Learning Outcomes</label>
-          <textarea id="learningOutcomes" oninput="builderState.data.learningOutcomes=this.value" placeholder="What should participants learn or achieve? e.g. Identify 5 native tree species, understand local water cycles...">${d.learningOutcomes || ''}</textarea>
+          <span class="field-label">Primary Learning Outcomes</span>
+          <textarea id="learningOutcomesField" rows="5" oninput="builderState.data.learningOutcomes=this.value" onchange="builderState.data.learningOutcomes=this.value" placeholder="What should participants learn or achieve? e.g. Identify 5 native tree species, understand local water cycles...">${d.learningOutcomes || ''}</textarea>
           <p class="helper-text">Describe what participants should learn, feel, or be able to do after the hunt</p>
         </div>
         <div class="field-group">
-          <label>Curriculum Links (optional)</label>
-          <input type="text" value="${d.curriculumLinks || ''}" oninput="builderState.data.curriculumLinks=this.value" placeholder="e.g. Science KS2 — Living Things & Habitats">
+          <span class="field-label">Curriculum Links (optional)</span>
+          <input type="text" value="${d.curriculumLinks || ''}" oninput="builderState.data.curriculumLinks=this.value" onchange="builderState.data.curriculumLinks=this.value" placeholder="e.g. Science KS2 — Living Things & Habitats">
           <p class="helper-text">Link to national or school curriculum if applicable</p>
         </div>
       `;
